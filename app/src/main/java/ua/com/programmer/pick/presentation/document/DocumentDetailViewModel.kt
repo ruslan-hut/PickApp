@@ -349,7 +349,7 @@ class DocumentDetailViewModel @Inject constructor(
             // Box not found → try product lookup for user feedback only.
             val productLine = _uiState.value.lines.firstOrNull { it.productCode == identifier || it.productId == identifier }
             if (productLine != null) {
-                _uiState.update { it.copy(selectedLineId = productLine.id) }
+                _uiState.update { it.copy(selectedLineId = productLine.id, scanFocusSeq = it.scanFocusSeq + 1) }
                 _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_ALREADY_COMPLETED))
             } else {
                 _uiEvents.emit(DocumentDetailUiEvent.ShowToast(ToastMessage.BOX_NOT_FOUND))
@@ -404,7 +404,7 @@ class DocumentDetailViewModel @Inject constructor(
                 if (existingLine != null) {
                     // Increment existing line quantity
                     val newQty = existingLine.actualQuantity + 1.0
-                    applyLineQtyOptimistically(existingLine.id, newQty)
+                    applyLineQtyOptimistically(existingLine.id, newQty, selectLineId = true)
 
                     // Persist change — and revert the optimistic update if the DB
                     // rejects it. Without this the UI drifts silently above what
@@ -460,7 +460,7 @@ class DocumentDetailViewModel @Inject constructor(
                         val updated = current.lines + newLine
                         val newTotalActual = updated.sumOf { it.actualQuantity }
                         val updatedDocument = current.document?.copy(totalActual = newTotalActual)
-                        current.copy(document = updatedDocument, lines = updated, selectedLineId = newLine.id)
+                        current.copy(document = updatedDocument, lines = updated, selectedLineId = newLine.id, scanFocusSeq = current.scanFocusSeq + 1)
                     }
 
                     try {
@@ -526,7 +526,7 @@ class DocumentDetailViewModel @Inject constructor(
                     // document type legitimately allows over-plan (e.g. INCOMING_RECEIPT
                     // over-delivery), in which case +1 keeps accumulating.
                     if (!allowOver && line.plannedQuantity > 0 && line.actualQuantity >= line.plannedQuantity) {
-                        _uiState.update { current -> current.copy(selectedLineId = line.id) }
+                        _uiState.update { current -> current.copy(selectedLineId = line.id, scanFocusSeq = current.scanFocusSeq + 1) }
                         _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_ALREADY_COMPLETED))
                         return
                     }
@@ -788,7 +788,7 @@ class DocumentDetailViewModel @Inject constructor(
         val (code, lines) = match
         val pending = lines.filter { !it.isCompleted }
         if (pending.isEmpty()) {
-            _uiState.update { it.copy(selectedLineId = lines.first().id) }
+            _uiState.update { it.copy(selectedLineId = lines.first().id, scanFocusSeq = it.scanFocusSeq + 1) }
             _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_ALREADY_COMPLETED))
             return true
         }
@@ -807,7 +807,7 @@ class DocumentDetailViewModel @Inject constructor(
             }
         }
 
-        _uiState.update { it.copy(selectedLineId = pending.first().id) }
+        _uiState.update { it.copy(selectedLineId = pending.first().id, scanFocusSeq = it.scanFocusSeq + 1) }
         debugJournal.log(
             eventType = DebugEventType.LINE_EDIT,
             message = "closed ${pending.size - failed} line(s) from line-barcode scan",
@@ -927,7 +927,8 @@ class DocumentDetailViewModel @Inject constructor(
             current.copy(
                 document = updatedDocument,
                 lines = updated,
-                selectedLineId = if (selectLineId) lineId else current.selectedLineId
+                selectedLineId = if (selectLineId) lineId else current.selectedLineId,
+                scanFocusSeq = if (selectLineId) current.scanFocusSeq + 1 else current.scanFocusSeq
             )
         }
     }

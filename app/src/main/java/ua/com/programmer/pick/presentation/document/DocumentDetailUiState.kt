@@ -41,6 +41,9 @@ data class DocumentDetailUiState(
     val isProcessingAction: Boolean = false,
     val errorMessage: String? = null,
     val selectedLineId: String? = null,
+    // Bumped by every scan that selects a line, so a repeat scan of the
+    // selected line scrolls to it again.
+    val scanFocusSeq: Int = 0,
     // When the collector presses finish but some lines are still not acknowledged,
     // the ViewModel surfaces the id of the first unchecked line so the screen can
     // scroll to it, and the count for the blocking warning dialog.

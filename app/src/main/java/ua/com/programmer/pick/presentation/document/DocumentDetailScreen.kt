@@ -464,7 +464,7 @@ fun DocumentDetailScreen(
     }
 
     // Auto-scroll to selected line when barcode is scanned
-    LaunchedEffect(uiState.selectedLineId) {
+    LaunchedEffect(uiState.selectedLineId, uiState.scanFocusSeq) {
         val selectedId = uiState.selectedLineId ?: return@LaunchedEffect
         revealLine(selectedId)
     }
