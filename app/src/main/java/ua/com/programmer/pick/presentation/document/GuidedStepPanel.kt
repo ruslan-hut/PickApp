@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -48,6 +46,8 @@ import ua.com.programmer.pick.presentation.task.GuidedTaskSession
 import ua.com.programmer.pick.presentation.task.TaskMessageBanner
 import ua.com.programmer.pick.presentation.task.TaskRetryBar
 import ua.com.programmer.pick.presentation.task.TaskUiState
+import ua.com.programmer.pick.presentation.common.DialogDismissButton
+import ua.com.programmer.pick.presentation.common.PickDialog
 
 /**
  * The guided task's current step, docked under the document's own line list.
@@ -219,30 +219,28 @@ fun GuidedStepPanel(
                     )
                 }
                 if (pickOpen) {
-                    AlertDialog(
-                        onDismissRequest = { pickOpen = false },
-                        title = { Text(stringResource(R.string.task_pick_batch)) },
-                        text = {
-                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                                pickable.forEach { row ->
-                                    Text(
-                                        text = row.text,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                pickOpen = false
-                                                row.value?.let(onPickBatch)
-                                            }
-                                            .heightIn(min = 48.dp)
-                                            .padding(vertical = 12.dp),
-                                    )
-                                }
+                    PickDialog(
+                        title = stringResource(R.string.task_pick_batch),
+                        onDismiss = { pickOpen = false },
+                        confirmButton = { DialogDismissButton({ pickOpen = false }) },
+                    ) {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            pickable.forEach { row ->
+                                Text(
+                                    text = row.text,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            pickOpen = false
+                                            row.value?.let(onPickBatch)
+                                        }
+                                        .heightIn(min = 48.dp)
+                                        .padding(vertical = 12.dp),
+                                )
                             }
-                        },
-                        confirmButton = {},
-                        dismissButton = { TextButton(onClick = { pickOpen = false }) { Text(stringResource(android.R.string.cancel)) } },
-                    )
+                        }
+                    }
                 }
             }
 

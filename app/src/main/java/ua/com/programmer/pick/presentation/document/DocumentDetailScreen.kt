@@ -11,7 +11,6 @@ import ua.com.programmer.pick.domain.model.TaskExpect
 import ua.com.programmer.pick.presentation.common.DestructiveConfirmDialog
 import ua.com.programmer.pick.presentation.task.GuidedTaskSession
 import ua.com.programmer.pick.presentation.task.TaskManualEntryDialog
-import ua.com.programmer.pick.presentation.task.TaskQuantityDialog
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -38,7 +37,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -102,6 +100,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import ua.com.programmer.pick.ui.theme.CardShape
+import ua.com.programmer.pick.presentation.common.AlertMessageDialog
+import ua.com.programmer.pick.presentation.common.ConfirmDialog
+import ua.com.programmer.pick.presentation.common.DialogConfirmButton
+import ua.com.programmer.pick.presentation.common.DialogDismissButton
+import ua.com.programmer.pick.presentation.common.PickDialog
+import ua.com.programmer.pick.presentation.common.QuantityDialog
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -229,25 +234,23 @@ fun DocumentDetailScreen(
         showGuidedLeave = true
     }
     if (showGuidedLeave) {
-        AlertDialog(
-            onDismissRequest = { showGuidedLeave = false },
-            title = { Text(stringResource(R.string.guided_leave_title)) },
-            text = { Text(stringResource(R.string.guided_leave_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showGuidedLeave = false
-                    viewModel.guidedPauseAndLeave()
-                }) { Text(stringResource(R.string.guided_leave_confirm)) }
+        ConfirmDialog(
+            title = stringResource(R.string.guided_leave_title),
+            message = stringResource(R.string.guided_leave_message),
+            confirmText = stringResource(R.string.guided_leave_confirm),
+            dismissText = stringResource(R.string.guided_leave_stay),
+            onConfirm = {
+                showGuidedLeave = false
+                viewModel.guidedPauseAndLeave()
             },
-            dismissButton = {
-                TextButton(onClick = { showGuidedLeave = false }) { Text(stringResource(R.string.guided_leave_stay)) }
-            },
+            onDismiss = { showGuidedLeave = false },
         )
     }
 
     guided?.let { g ->
         if (guidedQtyOpen && g.expect == TaskExpect.QTY && !g.isFinished) {
-            TaskQuantityDialog(
+            QuantityDialog(
+                label = stringResource(R.string.task_enter_quantity),
                 title = g.step?.title ?: stringResource(R.string.task_enter_quantity),
                 initialValue = g.qtyInput,
                 confirmLabel = g.primaryAction?.label ?: stringResource(R.string.ok),
@@ -271,6 +274,7 @@ fun DocumentDetailScreen(
         guidedConfirmAction?.let { action ->
             DestructiveConfirmDialog(
                 title = action.label,
+                confirmText = action.label,
                 message = stringResource(
                     if (action.code == GuidedTaskSession.ACTION_CANCEL) R.string.task_cancel_message
                     else R.string.task_no_stock_confirm,
@@ -287,8 +291,8 @@ fun DocumentDetailScreen(
     }
 
     barcodeAlert?.let { alertType ->
-        BarcodeAlertDialog(
-            alertType = alertType,
+        AlertMessageDialog(
+            message = stringResource(alertType.resId),
             onDismiss = { barcodeAlert = null }
         )
     }
@@ -383,22 +387,18 @@ fun DocumentDetailScreen(
         } else {
             resources.getString(R.string.lock_lost_dialog_message_zero)
         }
-        AlertDialog(
-            onDismissRequest = {
-                lockLost = null
-                onNavigateBack?.invoke()
-            },
-            title = { Text(text = resources.getString(R.string.lock_lost_dialog_title)) },
-            text = { Text(text = message) },
-            confirmButton = {
-                TextButton(onClick = {
-                    lockLost = null
-                    onNavigateBack?.invoke()
-                }) {
-                    Text(text = resources.getString(R.string.lock_lost_dialog_ok))
-                }
-            }
-        )
+        val leave = {
+            lockLost = null
+            onNavigateBack?.invoke()
+            Unit
+        }
+        PickDialog(
+            title = resources.getString(R.string.lock_lost_dialog_title),
+            onDismiss = leave,
+            confirmButton = { DialogConfirmButton(resources.getString(R.string.lock_lost_dialog_ok), leave) },
+        ) {
+            Text(message)
+        }
     }
 
     // In-document search. The field is open while searchOpen; closing it
@@ -1179,30 +1179,28 @@ private fun SaveOnBackDialog(
 ) {
     // Three explicit ways out. A Yes/No here read "No" as "don't complete,
     // just leave" while it released the document back to the queue.
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(R.string.save_document_dialog_title))
-        },
-        text = {
-            Text(stringResource(R.string.save_document_dialog_message))
-        },
+    PickDialog(
+        title = stringResource(R.string.save_document_dialog_title),
+        onDismiss = onDismiss,
         confirmButton = {
-            TextButton(onClick = onSave) {
-                Text(stringResource(R.string.complete_document))
-            }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onRelease) {
-                    Text(stringResource(R.string.release_document))
-                }
-                TextButton(onClick = onPause) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                DialogConfirmButton(
+                    text = stringResource(R.string.complete_document),
+                    onClick = onSave,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(onClick = onPause, shape = ButtonShape, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.pause_document))
+                }
+                // Gives the document away, so it does not look like the other two.
+                TextButton(onClick = onRelease, shape = ButtonShape, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.release_document), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
-    )
+    ) {
+        Text(stringResource(R.string.save_document_dialog_message))
+    }
 }
 
 @Composable
@@ -1210,24 +1208,12 @@ private fun PauseConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(R.string.pause_document_dialog_title))
-        },
-        text = {
-            Text(stringResource(R.string.pause_document_dialog_message))
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.yes))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.no))
-            }
-        }
+    ConfirmDialog(
+        title = stringResource(R.string.pause_document_dialog_title),
+        message = stringResource(R.string.pause_document_dialog_message),
+        confirmText = stringResource(R.string.pause_document),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
     )
 }
 
@@ -1236,20 +1222,13 @@ private fun UncheckedLinesDialog(
     count: Int,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(R.string.unchecked_lines_dialog_title))
-        },
-        text = {
-            Text(stringResource(R.string.unchecked_lines_dialog_message_fmt, count))
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.ok))
-            }
-        }
-    )
+    PickDialog(
+        title = stringResource(R.string.unchecked_lines_dialog_title),
+        onDismiss = onDismiss,
+        confirmButton = { DialogConfirmButton(stringResource(R.string.ok), onDismiss) }
+    ) {
+        Text(stringResource(R.string.unchecked_lines_dialog_message_fmt, count))
+    }
 }
 
 // ============================================
@@ -1534,52 +1513,15 @@ private fun ParcelWeightDialog(
     onConfirm: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var input by remember { mutableStateOf("") }
-    val focusRequester = remember { FocusRequester() }
-    val weight = input.toIntOrNull() ?: 0
-    val canSubmit = weight > 0
-
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.parcel_weight_title)) },
-        text = {
-            Column {
-                Text(
-                    text = box.barcode,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { new -> input = new.filter { it.isDigit() } },
-                    label = { Text(stringResource(R.string.parcel_weight_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { if (canSubmit) onConfirm(weight) }
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { if (canSubmit) onConfirm(weight) }, enabled = canSubmit) {
-                Text(stringResource(R.string.ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.no))
-            }
-        }
+    QuantityDialog(
+        title = stringResource(R.string.parcel_weight_title),
+        initialValue = "",
+        label = stringResource(R.string.parcel_weight_hint),
+        supportingText = box.barcode,
+        confirmLabel = stringResource(R.string.ok),
+        isValid = { (it.toIntOrNull() ?: 0) > 0 },
+        onSubmit = { onConfirm(it.toInt()) },
+        onDismiss = onDismiss
     )
 }
 
@@ -1598,57 +1540,23 @@ private fun PackCompleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.complete_pack_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.complete_pack_message, parcelCount, packageCount))
-                if (!canComplete) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.pack_requires_parcel),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        },
+    PickDialog(
+        title = stringResource(R.string.complete_pack_title),
+        onDismiss = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = canComplete) {
-                Text(stringResource(R.string.yes))
-            }
+            DialogConfirmButton(stringResource(R.string.complete_document), onConfirm, enabled = canComplete)
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.no))
-            }
-        }
-    )
-}
-
-@Composable
-private fun BarcodeAlertDialog(
-    alertType: BarcodeAlertType,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        textContentColor = MaterialTheme.colorScheme.onErrorContainer,
-        text = {
-            Text(
-                text = stringResource(alertType.resId),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
+        dismissButton = { DialogDismissButton(onDismiss) }
+    ) {
+        Column {
+            Text(stringResource(R.string.complete_pack_message, parcelCount, packageCount))
+            if (!canComplete) {
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.ok),
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    text = stringResource(R.string.pack_requires_parcel),
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }
-    )
+    }
 }

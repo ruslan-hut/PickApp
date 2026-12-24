@@ -11,10 +11,10 @@ Consistency pass over every screen and dialog. One stage — one commit.
 
 ## Stage 2. Dialogs
 
-- [ ] 5. Two looks: `ConfirmDialog` and twelve bare `AlertDialog`s on the stock Material lavender; `surfaceContainer*` roles are not in the theme
-- [ ] 6. Two different quantity dialogs
-- [ ] 7. Button labels: action verb / Yes–No / OK–No
-- [ ] 8. "Leave the document?": three equal buttons, "Release" does not stand out
+- [x] 5. Two looks: `ConfirmDialog` and twelve bare `AlertDialog`s on the stock Material lavender; `surfaceContainer*` roles are not in the theme
+- [x] 6. Two different quantity dialogs
+- [x] 7. Button labels: action verb / Yes–No / OK–No
+- [x] 8. "Leave the document?": three equal buttons, "Release" does not stand out
 
 ## Stage 3. Presenting data
 

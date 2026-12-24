@@ -52,7 +52,15 @@ private val LightColorScheme = lightColorScheme(
     inversePrimary = InversePrimaryLight,
 
     scrim = Scrim,
-    surfaceTint = SurfaceTintLight
+    surfaceTint = SurfaceTintLight,
+
+    surfaceDim = SurfaceDimLight,
+    surfaceBright = SurfaceBrightLight,
+    surfaceContainerLowest = SurfaceContainerLowestLight,
+    surfaceContainerLow = SurfaceContainerLowLight,
+    surfaceContainer = SurfaceContainerLight,
+    surfaceContainerHigh = SurfaceContainerHighLight,
+    surfaceContainerHighest = SurfaceContainerHighestLight
 )
 
 // Industrial Blue Dark Color Scheme
@@ -93,7 +101,15 @@ private val DarkColorScheme = darkColorScheme(
     inversePrimary = InversePrimaryDark,
 
     scrim = Scrim,
-    surfaceTint = SurfaceTintDark
+    surfaceTint = SurfaceTintDark,
+
+    surfaceDim = SurfaceDimDark,
+    surfaceBright = SurfaceBrightDark,
+    surfaceContainerLowest = SurfaceContainerLowestDark,
+    surfaceContainerLow = SurfaceContainerLowDark,
+    surfaceContainer = SurfaceContainerDark,
+    surfaceContainerHigh = SurfaceContainerHighDark,
+    surfaceContainerHighest = SurfaceContainerHighestDark
 )
 
 @Composable

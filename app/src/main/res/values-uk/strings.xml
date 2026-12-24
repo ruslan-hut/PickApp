@@ -95,7 +95,6 @@
     <string name="error_package_document">Не вдалося запакувати документ</string>
     <string name="complete_document_confirm_title">Завершити документ?</string>
     <string name="complete_document_remain_fmt">Залишилось: %1$d з %2$d рядків не повністю зібрано</string>
-    <string name="yes">Так</string>
     <string name="no">Ні</string>
     <string name="document_taken_into_work">Документ взято в роботу</string>
     <string name="document_completed">Документ завершено</string>

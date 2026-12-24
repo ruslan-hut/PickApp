@@ -199,6 +199,7 @@ fun HomeScreen(
     taskToCancel?.let { task ->
         DestructiveConfirmDialog(
             title = stringResource(R.string.task_cancel_title),
+            confirmText = stringResource(R.string.task_cancel_title),
             message = stringResource(R.string.task_cancel_message),
             onConfirm = {
                 taskToCancel = null

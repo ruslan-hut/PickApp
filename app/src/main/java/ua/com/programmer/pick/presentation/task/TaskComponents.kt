@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,12 +42,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -61,6 +57,9 @@ import ua.com.programmer.pick.domain.model.TaskRow
 import ua.com.programmer.pick.domain.model.TaskStepTarget
 import ua.com.programmer.pick.presentation.common.PickElevatedCard
 import ua.com.programmer.pick.ui.theme.CardShape
+import ua.com.programmer.pick.presentation.common.PickDialog
+import ua.com.programmer.pick.presentation.common.DialogConfirmButton
+import ua.com.programmer.pick.presentation.common.DialogDismissButton
 
 /**
  * Sizes for the task screen. The layout is designed for a full-size terminal
@@ -440,84 +439,24 @@ fun TaskManualEntryDialog(
     var text by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = title, style = MaterialTheme.typography.headlineSmall) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                singleLine = true,
-                shape = CardShape,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onSubmit(text) }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-            )
-        },
+    PickDialog(
+        title = title,
+        onDismiss = onDismiss,
         confirmButton = {
-            Button(
-                onClick = { onSubmit(text) },
-                enabled = text.isNotBlank(),
-            ) { Text(stringResource(R.string.ok)) }
+            DialogConfirmButton(stringResource(R.string.ok), { onSubmit(text) }, enabled = text.isNotBlank())
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-        shape = CardShape,
-        containerColor = MaterialTheme.colorScheme.surface,
-    )
-}
-
-/**
- * Quantity entry for an `expect: qty` step. [confirmLabel] is the server's
- * primary action label, so the dialog's button says what the step's button
- * would. Digits only: `quantity` is integer pieces on the wire.
- */
-@Composable
-fun TaskQuantityDialog(
-    title: String,
-    initialValue: String,
-    confirmLabel: String,
-    onSubmit: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var value by remember {
-        mutableStateOf(TextFieldValue(text = initialValue, selection = TextRange(0, initialValue.length)))
+        dismissButton = { DialogDismissButton(onDismiss) },
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            singleLine = true,
+            shape = CardShape,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onSubmit(text) }),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+        )
     }
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val canSubmit = value.text.isNotEmpty()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = title, style = MaterialTheme.typography.headlineSmall) },
-        text = {
-            OutlinedTextField(
-                value = value,
-                onValueChange = { if (it.text.all(Char::isDigit)) value = it },
-                singleLine = true,
-                label = { Text(stringResource(R.string.task_enter_quantity)) },
-                textStyle = MaterialTheme.typography.headlineSmall,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { if (canSubmit) onSubmit(value.text) }),
-                shape = CardShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-            )
-        },
-        confirmButton = {
-            Button(onClick = { onSubmit(value.text) }, enabled = canSubmit) { Text(confirmLabel) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-        shape = CardShape,
-        containerColor = MaterialTheme.colorScheme.surface,
-    )
 }

@@ -10,35 +10,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ua.com.programmer.pick.R
+import ua.com.programmer.pick.presentation.common.AlertMessageDialog
+import ua.com.programmer.pick.presentation.common.DialogConfirmButton
+import ua.com.programmer.pick.presentation.common.DialogDismissButton
+import ua.com.programmer.pick.presentation.common.PickDialog
+import ua.com.programmer.pick.presentation.common.QuantityDialog
 
 @Composable
 fun QuantityStepper(
@@ -167,66 +160,16 @@ private fun QuantityInputDialog(
     onAccept: (Double) -> Unit,
     onOverflow: (entered: Double) -> Unit
 ) {
-    val initialText = formatQuantity(currentValue)
-    var textFieldValue by remember {
-        mutableStateOf(
-            TextFieldValue(
-                text = initialText,
-                selection = TextRange(0, initialText.length)
-            )
-        )
-    }
-    val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
-    val confirmAction = {
-        val parsed = textFieldValue.text.toIntOrNull()
-        if (parsed != null) {
-            val entered = parsed.toDouble()
-            if (entered > maxValue) {
-                onOverflow(entered)
-            } else {
-                onAccept(entered.coerceAtLeast(minValue))
-            }
-        }
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.enter_quantity)) },
-        text = {
-            OutlinedTextField(
-                value = textFieldValue,
-                onValueChange = { newValue ->
-                    // Only allow digits
-                    if (newValue.text.all { it.isDigit() }) {
-                        textFieldValue = newValue
-                    }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { confirmAction() }
-                ),
-                modifier = Modifier.focusRequester(focusRequester)
-            )
+    QuantityDialog(
+        title = stringResource(R.string.enter_quantity),
+        initialValue = formatQuantity(currentValue),
+        confirmLabel = stringResource(R.string.ok),
+        isValid = { it.toIntOrNull() != null },
+        onSubmit = { text ->
+            val entered = text.toDouble()
+            if (entered > maxValue) onOverflow(entered) else onAccept(entered.coerceAtLeast(minValue))
         },
-        confirmButton = {
-            TextButton(onClick = confirmAction) {
-                Text(stringResource(R.string.ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
+        onDismiss = onDismiss
     )
 }
 
@@ -241,32 +184,21 @@ private fun QuantityResetDialog(
     onDismiss: () -> Unit,
     onReset: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.quantity_scan_only_title)) },
-        text = {
-            Text(
-                text = stringResource(R.string.quantity_scan_only_message, formatQuantity(currentValue)),
-                style = MaterialTheme.typography.bodyLarge
+    PickDialog(
+        title = stringResource(R.string.quantity_scan_only_title),
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogConfirmButton(
+                text = stringResource(R.string.quantity_reset),
+                onClick = onReset,
+                enabled = currentValue > minValue,
+                isDestructive = true
             )
         },
-        confirmButton = {
-            TextButton(
-                onClick = onReset,
-                enabled = currentValue > minValue
-            ) {
-                Text(
-                    text = stringResource(R.string.quantity_reset),
-                    color = if (currentValue > minValue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
-    )
+        dismissButton = { DialogDismissButton(onDismiss) }
+    ) {
+        Text(stringResource(R.string.quantity_scan_only_message, formatQuantity(currentValue)))
+    }
 }
 
 @Composable
@@ -275,26 +207,10 @@ private fun QuantityOverflowDialog(
     maxValue: Double,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        titleContentColor = MaterialTheme.colorScheme.onErrorContainer,
-        textContentColor = MaterialTheme.colorScheme.onErrorContainer,
-        title = { Text(stringResource(R.string.quantity_overflow_title)) },
-        text = {
-            Text(
-                text = stringResource(R.string.quantity_overflow_fmt, entered, maxValue),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.ok),
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
-            }
-        }
+    AlertMessageDialog(
+        title = stringResource(R.string.quantity_overflow_title),
+        message = stringResource(R.string.quantity_overflow_fmt, entered, maxValue),
+        onDismiss = onDismiss
     )
 }
 

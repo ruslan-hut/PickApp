@@ -46,6 +46,7 @@ import ua.com.programmer.pick.domain.model.TaskExpect
 import ua.com.programmer.pick.presentation.common.DestructiveConfirmDialog
 import ua.com.programmer.pick.presentation.common.OfflineBanner
 import ua.com.programmer.pick.presentation.common.PickAppBar
+import ua.com.programmer.pick.presentation.common.QuantityDialog
 
 /**
  * One screen for every guided task. It renders `title / hint / lock_info /
@@ -242,6 +243,7 @@ fun TaskScreen(
     confirmAction?.let { action ->
         DestructiveConfirmDialog(
             title = action.label,
+            confirmText = action.label,
             message = stringResource(
                 if (action.code == TaskViewModel.ACTION_CANCEL) R.string.task_cancel_message
                 else R.string.task_no_stock_confirm,
@@ -257,7 +259,8 @@ fun TaskScreen(
     }
 
     if (qtyDialogOpen && uiState.expect == TaskExpect.QTY && !uiState.isFinished) {
-        TaskQuantityDialog(
+        QuantityDialog(
+            label = stringResource(R.string.task_enter_quantity),
             title = uiState.step?.title ?: stringResource(R.string.task_enter_quantity),
             initialValue = uiState.qtyInput,
             confirmLabel = uiState.primaryAction?.label ?: stringResource(R.string.ok),

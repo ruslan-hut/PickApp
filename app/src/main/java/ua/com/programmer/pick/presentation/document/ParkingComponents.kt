@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +20,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,10 @@ import ua.com.programmer.pick.R
 import ua.com.programmer.pick.domain.model.Document
 import java.text.DateFormat
 import java.util.Date
+import ua.com.programmer.pick.presentation.common.DialogConfirmButton
+import ua.com.programmer.pick.presentation.common.DialogDismissButton
+import ua.com.programmer.pick.presentation.common.PickDialog
+import ua.com.programmer.pick.ui.theme.CardShape
 
 // Parking: a collected document set aside between Collect and Pack (e.g. for
 // relabelling). Whether to offer park / resume is the server's call
@@ -135,62 +137,59 @@ internal fun ParkDialog(
     val onlyReason = remember(state.reasons) { state.reasons.singleOrNull()?.id }
     val reasonId = selected ?: onlyReason
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.park_dialog_title)) },
-        text = {
-            when {
-                state.isLoading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-                state.loadFailed -> Text(stringResource(R.string.park_reasons_failed))
-                state.reasons.isEmpty() -> Text(stringResource(R.string.park_reasons_empty))
-                else -> Column {
-                    Text(
-                        text = stringResource(R.string.park_dialog_message),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                    LazyColumn(modifier = Modifier.heightIn(max = 260.dp).selectableGroup()) {
-                        items(state.reasons, key = { it.id }) { reason ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .selectable(
-                                        selected = reason.id == reasonId,
-                                        onClick = { selected = reason.id },
-                                        role = Role.RadioButton,
-                                    )
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected = reason.id == reasonId, onClick = null)
-                                Text(reason.name, modifier = Modifier.padding(start = 8.dp))
-                            }
-                        }
-                    }
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it.take(500) },
-                        label = { Text(stringResource(R.string.park_note_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    )
-                }
-            }
-        },
+    PickDialog(
+        title = stringResource(R.string.park_dialog_title),
+        onDismiss = onDismiss,
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                text = stringResource(R.string.park_document),
                 onClick = { reasonId?.let { onConfirm(it, note.trim()) } },
                 enabled = reasonId != null && !isProcessing && !state.isLoading,
-            ) {
-                Text(stringResource(R.string.park_document))
+            )
+        },
+        dismissButton = { DialogDismissButton(onDismiss) },
+    ) {
+        when {
+            state.isLoading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
+            state.loadFailed -> Text(stringResource(R.string.park_reasons_failed))
+            state.reasons.isEmpty() -> Text(stringResource(R.string.park_reasons_empty))
+            else -> Column {
+                Text(
+                    text = stringResource(R.string.park_dialog_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                LazyColumn(modifier = Modifier.heightIn(max = 260.dp).selectableGroup()) {
+                    items(state.reasons, key = { it.id }) { reason ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = reason.id == reasonId,
+                                    onClick = { selected = reason.id },
+                                    role = Role.RadioButton,
+                                )
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = reason.id == reasonId, onClick = null)
+                            Text(reason.name, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(500) },
+                    label = { Text(stringResource(R.string.park_note_hint)) },
+                    singleLine = true,
+                    shape = CardShape,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        }
+    }
 }
 
 private fun formatParkedAt(epochMs: Long): String =
