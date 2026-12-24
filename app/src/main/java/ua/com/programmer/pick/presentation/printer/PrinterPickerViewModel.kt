@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ua.com.programmer.pick.data.remote.api.DeviceApiException
 import ua.com.programmer.pick.domain.model.LabelPrinter
 import ua.com.programmer.pick.domain.repository.LabelPrintRepository
 import javax.inject.Inject
@@ -17,8 +18,11 @@ data class PrinterPickerUiState(
     val printers: List<LabelPrinter> = emptyList(),
     val selectedId: String? = null,
     val saving: Boolean = false,
-    val error: String? = null,
+    val error: PrinterPickerError? = null,
 )
+
+/** [serverText] is the server's own wording; null when it never answered. */
+data class PrinterPickerError(val serverText: String?)
 
 /**
  * The label printers this worker may pick and the terminal's current pick —
@@ -38,7 +42,7 @@ class PrinterPickerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.printers().fold(
                 onSuccess = { c -> _uiState.update { it.copy(loading = false, printers = c.printers, selectedId = c.selectedId) } },
-                onFailure = { e -> _uiState.update { it.copy(loading = false, error = e.message) } },
+                onFailure = { e -> _uiState.update { it.copy(loading = false, error = pickerError(e)) } },
             )
         }
     }
@@ -53,10 +57,13 @@ class PrinterPickerViewModel @Inject constructor(
                     onDone(true)
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(saving = false, error = e.message) }
+                    _uiState.update { it.copy(saving = false, error = pickerError(e)) }
                     onDone(false)
                 },
             )
         }
     }
+
+    private fun pickerError(e: Throwable) =
+        PrinterPickerError(e.message.takeIf { (e as? DeviceApiException)?.code != null })
 }

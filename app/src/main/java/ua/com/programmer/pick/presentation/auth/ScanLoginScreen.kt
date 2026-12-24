@@ -88,9 +88,9 @@ fun ScanLoginScreen(
                 uiState.errorMessage?.let { error ->
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = error,
+                        text = loginErrorText(error),
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
                 }

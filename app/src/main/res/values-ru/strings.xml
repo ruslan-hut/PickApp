@@ -6,6 +6,10 @@
     <string name="app_logo_description">Логотип приложения</string>
     <string name="search_label">Поиск</string>
     <string name="clear_search_cd">Очистить поиск</string>
+    <string name="search_lines_cd">Поиск в строках</string>
+    <string name="close_search_cd">Закрыть поиск</string>
+    <string name="search_lines_hint">Название, код, ячейка</string>
+    <string name="search_lines_empty">Нет строк, подходящих под поиск</string>
     <string name="ok">OK</string>
     <string name="cancel">Отмена</string>
     <string name="plus">+</string>
@@ -50,11 +54,12 @@
     <string name="offline_mode">Офлайн режим</string>
     <string name="login_button">Войти</string>
     <string name="scan_to_login">Сканировать QR для входа</string>
+    <string name="demo_login">Демо-режим</string>
     <string name="scan_login_title">Сканирование QR кода</string>
     <string name="scan_login_hint">Наведите сканер на QR код</string>
     <string name="logging_in">Вход…</string>
     <string name="error_empty_credentials">Введите логин и пароль</string>
-    <string name="error_login_failed">Ошибка входа</string>
+    <string name="error_server_unreachable">Сервер недоступен. Проверьте связь и попробуйте ещё раз.</string>
     <string name="error_invalid_credentials">Неверный логин или пароль</string>
     <string name="error_user_inactive">Пользователь деактивирован. Обратитесь к администратору</string>
 
@@ -65,6 +70,16 @@
     <string name="error_loading_documents">Ошибка загрузки документов</string>
     <string name="error_loading_document">Ошибка загрузки документа</string>
     <string name="document_lines">Строки</string>
+    <string name="document_note_label">Примечание</string>
+    <string name="line_note_label">Примечание</string>
+    <string name="line_photo_label">Фото</string>
+    <string name="take_photo">Сделать фото</string>
+    <string name="retake_photo">Переснять фото</string>
+    <string name="capture_photo">Снять</string>
+    <string name="photo_attached">Фото добавлено</string>
+    <string name="error_photo_capture">Не удалось сделать фото</string>
+    <string name="error_photo_upload">Не удалось загрузить фото</string>
+    <string name="camera_permission_required">Для съёмки нужно разрешение на камеру</string>
     <string name="no_lines_description">Нет строк в этом документе</string>
     <string name="lines_progress_fmt">%1$d / %2$d строк</string>
     <string name="error_saving">Ошибка сохранения</string>
@@ -102,6 +117,10 @@
     <string name="pause_document_dialog_title">Приостановить работу?</string>
     <string name="pause_document_dialog_message">Сохранить прогресс и выйти?</string>
     <string name="document_paused">Работа приостановлена</string>
+    <string name="lock_lost_dialog_title">Документ больше не у вас в работе</string>
+    <string name="lock_lost_dialog_message_fmt">Документ переназначен или освобождён на сервере. Несохранённые изменения потеряны: %1$d строк, %2$s ед. всего.</string>
+    <string name="lock_lost_dialog_message_zero">Документ переназначен или освобождён на сервере. Несохранённых изменений не было.</string>
+    <string name="lock_lost_dialog_ok">OK</string>
     <string name="unchecked_lines_dialog_title">Нельзя завершить документ</string>
     <string name="unchecked_lines_dialog_message_fmt">Не подтверждено: %1$d строк. Свайп вправо — отметить строку как готовую, свайп влево — снять отметку.</string>
     <string name="no_unchecked_lines">Все строки обработаны</string>
@@ -140,8 +159,6 @@
     <string name="sync_settings">Синхронизация</string>
     <string name="force_sync">Принудительная синхронизация</string>
     <string name="force_sync_description">Синхронизировать все данные с сервером</string>
-    <string name="clear_cache">Очистить кэш</string>
-    <string name="clear_cache_description">Удалить все локально сохранённые данные</string>
     <string name="diagnostics">Диагностика</string>
     <string name="share_logs">Отправить логи</string>
     <string name="share_logs_description">Экспортировать файл логов и отправить в поддержку</string>
@@ -150,9 +167,7 @@
     <string name="error_exporting_logs">Нет логов для экспорта</string>
     <string name="app_info">О приложении</string>
     <string name="app_version_fmt">Версия: %1$s</string>
-    <string name="error_clearing_cache">Ошибка очистки кэша</string>
     <string name="error_sync_failed">Ошибка синхронизации</string>
-    <string name="cache_cleared">Кэш очищен</string>
     <string name="sync_started">Синхронизация начата</string>
 
     <!-- Profile -->

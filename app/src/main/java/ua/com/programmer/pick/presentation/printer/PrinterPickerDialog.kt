@@ -77,7 +77,11 @@ fun PrinterPickerDialog(
                     }
                 }
                 state.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = it.serverText ?: stringResource(R.string.error_server_unreachable),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
         },

@@ -4,10 +4,10 @@ Consistency pass over every screen and dialog. One stage — one commit.
 
 ## Stage 1. Texts the worker sees
 
-- [ ] 1. QR login shows the raw error key (`ScanLoginScreen`)
-- [ ] 2. Printer picker and login show the exception text, server address included
-- [ ] 3. `values-ru` lacks 19 strings, the "document no longer yours" dialog among them
-- [ ] 4. "Clear cache" does the same as "Force sync" — remove it
+- [x] 1. QR login shows the raw error key (`ScanLoginScreen`)
+- [x] 2. Printer picker and login show the exception text, server address included
+- [x] 3. `values-ru` lacks 19 strings, the "document no longer yours" dialog among them
+- [x] 4. "Clear cache" does the same as "Force sync" — remove it
 
 ## Stage 2. Dialogs
 

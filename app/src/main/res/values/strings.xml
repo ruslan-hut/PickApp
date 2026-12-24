@@ -60,7 +60,7 @@
     <string name="scan_login_hint">Point the scanner at the QR code</string>
     <string name="logging_in">Logging in…</string>
     <string name="error_empty_credentials">Please enter login and password</string>
-    <string name="error_login_failed">Login failed</string>
+    <string name="error_server_unreachable">The server is not available. Check the connection and try again.</string>
     <string name="error_invalid_credentials">Invalid login or password</string>
     <string name="error_user_inactive">This user is deactivated. Contact your administrator</string>
 
@@ -160,8 +160,6 @@
     <string name="sync_settings">Synchronization</string>
     <string name="force_sync">Force Sync</string>
     <string name="force_sync_description">Sync all data with the server</string>
-    <string name="clear_cache">Clear Cache</string>
-    <string name="clear_cache_description">Delete all locally cached data</string>
     <string name="diagnostics">Diagnostics</string>
     <string name="share_logs">Share Logs</string>
     <string name="share_logs_description">Export the app log file and send it for troubleshooting</string>
@@ -170,9 +168,7 @@
     <string name="error_exporting_logs">No logs to export</string>
     <string name="app_info">App Info</string>
     <string name="app_version_fmt">Version: %1$s</string>
-    <string name="error_clearing_cache">Error clearing cache</string>
     <string name="error_sync_failed">Sync failed</string>
-    <string name="cache_cleared">Cache cleared</string>
     <string name="sync_started">Sync started</string>
 
     <!-- Profile -->

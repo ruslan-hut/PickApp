@@ -36,7 +36,7 @@ class LoginViewModel @Inject constructor(
         private const val TAG = "LoginViewModel"
         private const val QR_LOGIN_PREFIX = "USR:"
         const val ERROR_EMPTY_CREDENTIALS = "ERROR_EMPTY_CREDENTIALS"
-        const val ERROR_LOGIN_FAILED = "ERROR_LOGIN_FAILED"
+        const val ERROR_SERVER_UNREACHABLE = "ERROR_SERVER_UNREACHABLE"
         const val ERROR_INVALID_CREDENTIALS = "ERROR_INVALID_CREDENTIALS"
         const val ERROR_USER_INACTIVE = "ERROR_USER_INACTIVE"
     }
@@ -104,12 +104,15 @@ class LoginViewModel @Inject constructor(
                         _uiState.update { it.copy(isLoading = false, needsDeviceLink = true) }
                         return@launch
                     }
-                    // A known refusal code gets a localized string; anything
-                    // else still shows the server's text as-is.
-                    val errorKey = when ((result.exception as? LoginRefusedException)?.code) {
+                    // A known refusal code gets a localized string, another one
+                    // the server's text. Without a code the server never
+                    // answered: the exception's text is for the log only.
+                    val refusal = result.exception as? LoginRefusedException
+                    val errorKey = when (refusal?.code) {
+                        null -> ERROR_SERVER_UNREACHABLE
                         LoginRefusedException.INVALID_CREDENTIALS -> ERROR_INVALID_CREDENTIALS
                         LoginRefusedException.USER_INACTIVE -> ERROR_USER_INACTIVE
-                        else -> result.message ?: result.exception.message ?: ERROR_LOGIN_FAILED
+                        else -> refusal.message ?: ERROR_SERVER_UNREACHABLE
                     }
                     _uiState.update { it.copy(isLoading = false, errorMessage = errorKey) }
                 }

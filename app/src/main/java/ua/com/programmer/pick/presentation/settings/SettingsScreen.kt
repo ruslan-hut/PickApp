@@ -80,7 +80,6 @@ fun SettingsScreen(
     // Handle error messages
     val errorMessage = uiState.errorMessage
     val errorText = when (errorMessage) {
-        SettingsViewModel.ERROR_CLEARING_CACHE -> stringResource(R.string.error_clearing_cache)
         SettingsViewModel.ERROR_SYNC_FAILED -> stringResource(R.string.error_sync_failed)
         SettingsViewModel.ERROR_EXPORTING_LOGS -> stringResource(R.string.error_exporting_logs)
         else -> null
@@ -96,7 +95,6 @@ fun SettingsScreen(
     // Handle success messages
     val successMessage = uiState.successMessage
     val successText = when (successMessage) {
-        SettingsViewModel.SUCCESS_CACHE_CLEARED -> stringResource(R.string.cache_cleared)
         SettingsViewModel.SUCCESS_SYNC_STARTED -> stringResource(R.string.sync_started)
         else -> null
     }
@@ -144,14 +142,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.force_sync),
                     subtitle = stringResource(R.string.force_sync_description),
                     onClick = viewModel::forceSync
-                )
-
-                SettingsItem(
-                    icon = R.drawable.outline_delete_24,
-                    title = stringResource(R.string.clear_cache),
-                    subtitle = stringResource(R.string.clear_cache_description),
-                    onClick = viewModel::clearCache,
-                    isDestructive = true
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -252,8 +242,7 @@ private fun SettingsItem(
     icon: Int,
     title: String,
     subtitle: String? = null,
-    onClick: () -> Unit,
-    isDestructive: Boolean = false
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -266,22 +255,14 @@ private fun SettingsItem(
             painter = painterResource(icon),
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = if (isDestructive) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.primary
-            }
+            tint = MaterialTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (isDestructive) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                }
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(2.dp))

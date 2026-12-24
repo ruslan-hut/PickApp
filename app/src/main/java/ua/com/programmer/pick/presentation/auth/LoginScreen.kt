@@ -86,16 +86,7 @@ fun LoginScreen(
         }
     }
 
-    // Compute mapped error text in composable scope
-    val mappedErrorText = uiState.errorMessage?.let { errKey ->
-        when (errKey) {
-            LoginViewModel.ERROR_EMPTY_CREDENTIALS -> stringResource(R.string.error_empty_credentials)
-            LoginViewModel.ERROR_LOGIN_FAILED -> stringResource(R.string.error_login_failed)
-            LoginViewModel.ERROR_INVALID_CREDENTIALS -> stringResource(R.string.error_invalid_credentials)
-            LoginViewModel.ERROR_USER_INACTIVE -> stringResource(R.string.error_user_inactive)
-            else -> errKey
-        }
-    }
+    val mappedErrorText = uiState.errorMessage?.let { loginErrorText(it) }
 
     // A snackbar rather than inline text: on a small screen the inline line
     // sits below the fold, behind the keyboard. Editing a field clears the
@@ -298,4 +289,14 @@ fun LoginScreen(
             )
         }
     }
+}
+
+/** A [LoginViewModel] error key as text; anything else is the server's own wording. */
+@Composable
+internal fun loginErrorText(error: String): String = when (error) {
+    LoginViewModel.ERROR_EMPTY_CREDENTIALS -> stringResource(R.string.error_empty_credentials)
+    LoginViewModel.ERROR_SERVER_UNREACHABLE -> stringResource(R.string.error_server_unreachable)
+    LoginViewModel.ERROR_INVALID_CREDENTIALS -> stringResource(R.string.error_invalid_credentials)
+    LoginViewModel.ERROR_USER_INACTIVE -> stringResource(R.string.error_user_inactive)
+    else -> error
 }

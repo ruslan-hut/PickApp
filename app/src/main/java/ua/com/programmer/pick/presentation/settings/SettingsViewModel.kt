@@ -31,29 +31,6 @@ class SettingsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SettingsUiState(appVersion = BuildConfig.VERSION_NAME))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    fun clearCache() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            try {
-                syncStateDao.deleteAll()
-                syncOrchestrator.requestFullSync()
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        successMessage = SUCCESS_CACHE_CLEARED
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = ERROR_CLEARING_CACHE
-                    )
-                }
-            }
-        }
-    }
-
     fun forceSync() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -111,10 +88,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     companion object {
-        const val ERROR_CLEARING_CACHE = "ERROR_CLEARING_CACHE"
         const val ERROR_SYNC_FAILED = "ERROR_SYNC_FAILED"
         const val ERROR_EXPORTING_LOGS = "ERROR_EXPORTING_LOGS"
-        const val SUCCESS_CACHE_CLEARED = "SUCCESS_CACHE_CLEARED"
         const val SUCCESS_SYNC_STARTED = "SUCCESS_SYNC_STARTED"
     }
 }
