@@ -63,6 +63,7 @@ import java.io.File
 import ua.com.programmer.pick.domain.model.DocumentLine
 import ua.com.programmer.pick.domain.model.ProductImage
 import ua.com.programmer.pick.presentation.common.PickOutlinedCard
+import ua.com.programmer.pick.presentation.common.formatQuantity
 import ua.com.programmer.pick.ui.theme.CardShape
 
 @OptIn(ExperimentalGlideComposeApi::class, ExperimentalMaterial3Api::class)
@@ -302,7 +303,7 @@ private fun LineCardContent(
                     val byBatchLabel = line.batches.orEmpty().sumOf { it.qty }
                     if (byBatchLabel > 0.0) {
                         Text(
-                            text = stringResource(R.string.line_batch_label_qty, byBatchLabel),
+                            text = stringResource(R.string.line_batch_label_qty, formatQuantity(byBatchLabel)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -348,7 +349,7 @@ private fun LineCardContent(
             ) {
                 if (requiresPlan) {
                     Text(
-                        text = stringResource(R.string.planned, line.plannedQuantity),
+                        text = stringResource(R.string.planned, formatQuantity(line.plannedQuantity)),
                         style = MaterialTheme.typography.titleMedium,
                         color = when {
                             isOverCollected -> MaterialTheme.colorScheme.onErrorContainer

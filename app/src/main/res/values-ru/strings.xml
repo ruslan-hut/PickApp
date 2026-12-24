@@ -3,7 +3,6 @@
 
     <!-- General -->
     <string name="retry">Повторить</string>
-    <string name="app_logo_description">Логотип приложения</string>
     <string name="search_label">Поиск</string>
     <string name="clear_search_cd">Очистить поиск</string>
     <string name="search_lines_cd">Поиск в строках</string>
@@ -19,26 +18,17 @@
     <string name="quantity_scan_only_title">Только сканирование</string>
     <string name="quantity_scan_only_message">Количество: %1$s\nНа этом устройстве количество вносится сканированием товаров по одному. Можно сбросить количество и сканировать заново.</string>
     <string name="quantity_reset">Сбросить</string>
-    <string name="quantity_overflow_fmt">Введённое количество %1$.0f превышает запланированное %2$.0f. Значение не изменено.</string>
+    <string name="quantity_overflow_fmt">Введённое количество %1$s превышает запланированное %2$s. Значение не изменено.</string>
 
     <!-- Home -->
     <string name="title_app">Pick</string>
     <string name="operating_mode">Тип документа</string>
-    <!-- TODO(legacy): remove after all clients migrate to server-driven document types -->
-    <string name="mode_receipt">Приём</string>
-    <string name="mode_shipment">Отгрузка</string>
-    <string name="mode_inventory">Инвентаризация</string>
     <string name="logout_cd">Выйти</string>
     <string name="online">Онлайн</string>
     <string name="offline">Офлайн</string>
     <string name="welcome_fmt">Добро пожаловать, %1$s</string>
-    <string name="dashboard_coming_soon">Панель будет доступна скоро</string>
     <string name="documents">Документы</string>
-    <string name="documents_description">Просмотр и управление складскими документами</string>
-    <string name="profile_description">Просмотр и редактирование профиля</string>
     <string name="settings_description">Настройки приложения</string>
-    <string name="quick_actions">Быстрые действия</string>
-    <string name="sync_status_label">Состояние синхронизации</string>
     <string name="no_documents">Нет документов</string>
     <string name="no_documents_description">Документы появятся здесь, когда будут доступны</string>
     <string name="user_default">Пользователь</string>
@@ -64,12 +54,10 @@
     <string name="error_user_inactive">Пользователь деактивирован. Обратитесь к администратору</string>
 
     <!-- Documents list -->
-    <string name="planned">План: %1$.0f</string>
-    <string name="actual">Факт: %1$.0f</string>
-    <string name="document_item_title_fmt">%1$s — %2$s</string>
+    <string name="planned">План: %1$s</string>
+    <string name="actual">Факт: %1$s</string>
     <string name="error_loading_documents">Ошибка загрузки документов</string>
     <string name="error_loading_document">Ошибка загрузки документа</string>
-    <string name="document_lines">Строки</string>
     <string name="document_note_label">Примечание</string>
     <string name="line_note_label">Примечание</string>
     <string name="line_photo_label">Фото</string>
@@ -78,7 +66,6 @@
     <string name="capture_photo">Снять</string>
     <string name="photo_attached">Фото добавлено</string>
     <string name="error_photo_capture">Не удалось сделать фото</string>
-    <string name="error_photo_upload">Не удалось загрузить фото</string>
     <string name="camera_permission_required">Для съёмки нужно разрешение на камеру</string>
     <string name="no_lines_description">Нет строк в этом документе</string>
     <string name="lines_progress_fmt">%1$d / %2$d строк</string>
@@ -88,12 +75,9 @@
     <string name="line_overcollected_warning">Фактическое количество превышает план. Исправьте количество перед отметкой строки как выполненной.</string>
     <string name="product_not_found">Товар не найден в базе данных</string>
     <string name="take_into_work">Взять в работу</string>
-    <string name="package_document">Упаковка</string>
     <string name="complete_document">Завершить</string>
     <string name="document_packaged">Документ упакован</string>
     <string name="error_package_document">Не удалось упаковать документ</string>
-    <string name="complete_document_confirm_title">Завершить документ?</string>
-    <string name="complete_document_remain_fmt">Осталось: %1$d из %2$d строк не полностью собрано</string>
     <string name="no">Нет</string>
     <string name="document_taken_into_work">Документ взят в работу</string>
     <string name="document_completed">Документ завершён</string>
@@ -175,9 +159,6 @@
     <string name="role_administrator">Администратор</string>
     <string name="device_id_label_fmt">Устройство: %1$s</string>
     <string name="status_active">Активен</string>
-    <string name="edit_profile">Редактировать профиль</string>
-    <string name="display_name">Имя</string>
-    <string name="save_profile">Сохранить профиль</string>
     <string name="no_user_data">Данные пользователя отсутствуют</string>
     <string name="error_loading_profile">Ошибка загрузки профиля</string>
     <string name="error_saving_profile">Ошибка сохранения профиля</string>
@@ -229,32 +210,18 @@
     <string name="dw_diag_hint_broadcast">Intent delivery должен быть \"Broadcast intent\"</string>
     <string name="dw_diag_no_response">DataWedge не ответил. Это не устройство Zebra или DataWedge не установлен.</string>
 
-    <!-- Collector Queue -->
-    <string name="collector_queue">Очередь сборки</string>
-    <string name="request_next_document">Запросить следующий документ</string>
-    <string name="requesting_document">Запрос…</string>
-    <string name="queue_empty">Очередь пуста</string>
-    <string name="queue_empty_description">Нет документов для сборки. Потяните для обновления.</string>
-    <string name="collection_complete">Сборка завершена</string>
-    <string name="error_requesting_document">Ошибка запроса документа</string>
-    <string name="current_document">Текущий документ</string>
-
     <!-- Pack-stage Box operations -->
     <string name="scan_box_barcode">Сканируйте штрих-код коробки</string>
-    <string name="enter_weight">Введите вес (г)</string>
     <string name="parcel_weight_title">Вес посылки</string>
     <string name="parcel_weight_hint">Вес, граммы</string>
-    <string name="add_box">Добавить коробку</string>
-    <string name="linked_boxes">Привязанные коробки</string>
-    <string name="box_added">Коробка добавлена</string>
     <string name="box_not_found">Коробка не найдена в каталоге</string>
-    <string name="box_scan_error">Ошибка сканирования коробки</string>
     <string name="error_add_box">Не удалось добавить коробку</string>
     <string name="error_remove_box">Не удалось удалить коробку</string>
     <string name="pack_requires_parcel">Нужна хотя бы одна посылка для завершения упаковки</string>
-    <string name="boxes_count_fmt">%1$d коробок</string>
     <string name="box_weight_fmt">%1$s кг</string>
-    <string name="complete_collection">Завершить сборку</string>
+    <string name="box_status_packed">Упакована</string>
+    <string name="box_status_picked_up">Забрана</string>
+    <string name="box_status_delivered">Доставлена</string>
     <string name="tab_products">Товары</string>
     <string name="tab_boxes">Коробки</string>
     <string name="parcel_badge">Посылка</string>
@@ -318,7 +285,6 @@
     <string name="task_enter_cell">Ввести адрес</string>
     <string name="task_enter_document">Ввести номер документа</string>
     <string name="task_manual_entry">Ввести вручную</string>
-    <string name="task_scan_prompt">Отсканируйте код</string>
     <string name="task_scan_cell_prompt">Отсканируйте этикетку ячейки</string>
     <string name="task_scan_product_prompt">Отсканируйте товар</string>
     <string name="task_scan_batch_prompt">Отсканируйте этикетку партии</string>
@@ -370,7 +336,7 @@
     <string name="device_link_error_other_server">Этот QR-код для другого сервера.</string>
     <string name="device_link_error_unreachable">Нет связи с сервером. Проверьте сеть.</string>
     <string name="device_link_error_generic">Не удалось подключить устройство. Попробуйте ещё раз.</string>
-    <string name="line_batch_label_qty">По этикетке партии: %1$.0f</string>
+    <string name="line_batch_label_qty">По этикетке партии: %1$s</string>
     <string name="guided_leave_title">Выйти из документа?</string>
     <string name="guided_leave_message">Работа будет приостановлена: посчитанное сохранится, документ можно продолжить позже.</string>
     <string name="guided_leave_confirm">Приостановить и выйти</string>

@@ -3,7 +3,6 @@
 
     <!-- General -->
     <string name="retry">Retry</string>
-    <string name="app_logo_description">App logo</string>
     <string name="search_label">Search</string>
     <string name="clear_search_cd">Clear search</string>
     <string name="search_lines_cd">Search lines</string>
@@ -20,26 +19,17 @@
     <string name="quantity_scan_only_title">Scan only</string>
     <string name="quantity_scan_only_message">Quantity: %1$s\nThis device counts by scanning items one by one. You can reset the quantity and scan again.</string>
     <string name="quantity_reset">Reset</string>
-    <string name="quantity_overflow_fmt">Entered quantity %1$.0f is more than planned %2$.0f. Value was not changed.</string>
+    <string name="quantity_overflow_fmt">Entered quantity %1$s is more than planned %2$s. Value was not changed.</string>
 
     <!-- Home -->
     <string name="title_app">Pick</string>
     <string name="operating_mode">Document Type</string>
-    <!-- TODO(legacy): remove after all clients migrate to server-driven document types -->
-    <string name="mode_receipt">Receipt</string>
-    <string name="mode_shipment">Shipment</string>
-    <string name="mode_inventory">Inventory</string>
     <string name="logout_cd">Logout</string>
     <string name="online">Online</string>
     <string name="offline">Offline</string>
     <string name="welcome_fmt">Welcome, %1$s</string>
-    <string name="dashboard_coming_soon">Dashboard Coming Soon</string>
     <string name="documents">Documents</string>
-    <string name="documents_description">View and manage warehouse documents</string>
-    <string name="profile_description">View and edit your profile</string>
     <string name="settings_description">Configure app settings</string>
-    <string name="quick_actions">Quick Actions</string>
-    <string name="sync_status_label">Sync Status</string>
     <string name="no_documents">No documents available</string>
     <string name="no_documents_description">Documents will appear here when available</string>
     <string name="user_default">User</string>
@@ -65,12 +55,10 @@
     <string name="error_user_inactive">This user is deactivated. Contact your administrator</string>
 
     <!-- Documents list -->
-    <string name="planned">Planned: %1$.0f</string>
-    <string name="actual">Actual: %1$.0f</string>
-    <string name="document_item_title_fmt">%1$s — %2$s</string>
+    <string name="planned">Planned: %1$s</string>
+    <string name="actual">Actual: %1$s</string>
     <string name="error_loading_documents">Error loading documents</string>
     <string name="error_loading_document">Error loading document</string>
-    <string name="document_lines">Lines</string>
     <string name="document_note_label">Note</string>
     <string name="line_note_label">Note</string>
     <string name="line_photo_label">Photo</string>
@@ -79,7 +67,6 @@
     <string name="capture_photo">Capture</string>
     <string name="photo_attached">Photo attached</string>
     <string name="error_photo_capture">Failed to capture photo</string>
-    <string name="error_photo_upload">Failed to upload photo</string>
     <string name="camera_permission_required">Camera permission is required to take photos</string>
     <string name="no_lines_description">No lines in this document</string>
     <string name="lines_progress_fmt">%1$d / %2$d lines</string>
@@ -89,12 +76,9 @@
     <string name="line_overcollected_warning">Actual quantity exceeds plan. Correct the quantity before marking the line as done.</string>
     <string name="product_not_found">Product not found in database</string>
     <string name="take_into_work">Take into Work</string>
-    <string name="package_document">Package</string>
     <string name="complete_document">Complete</string>
     <string name="document_packaged">Document packaged</string>
     <string name="error_package_document">Failed to package document</string>
-    <string name="complete_document_confirm_title">Complete Document?</string>
-    <string name="complete_document_remain_fmt">Remaining: %1$d of %2$d lines not fully collected</string>
     <string name="no">No</string>
     <string name="document_taken_into_work">Document taken into work</string>
     <string name="document_completed">Document completed</string>
@@ -176,9 +160,6 @@
     <string name="role_administrator">Administrator</string>
     <string name="device_id_label_fmt">Device: %1$s</string>
     <string name="status_active">Active</string>
-    <string name="edit_profile">Edit Profile</string>
-    <string name="display_name">Display Name</string>
-    <string name="save_profile">Save Profile</string>
     <string name="no_user_data">No user data available</string>
     <string name="error_loading_profile">Error loading profile</string>
     <string name="error_saving_profile">Error saving profile</string>
@@ -230,32 +211,18 @@
     <string name="dw_diag_hint_broadcast">Intent delivery must be set to \"Broadcast intent\"</string>
     <string name="dw_diag_no_response">DataWedge did not respond. Not a Zebra device or DataWedge is not installed.</string>
 
-    <!-- Collector Queue -->
-    <string name="collector_queue">Collection Queue</string>
-    <string name="request_next_document">Request Next Document</string>
-    <string name="requesting_document">Requesting…</string>
-    <string name="queue_empty">Queue is empty</string>
-    <string name="queue_empty_description">No documents waiting for collection. Pull to refresh.</string>
-    <string name="collection_complete">Collection Complete</string>
-    <string name="error_requesting_document">Failed to request document</string>
-    <string name="current_document">Current Document</string>
-
     <!-- Pack-stage Box operations -->
     <string name="scan_box_barcode">Scan box barcode</string>
-    <string name="enter_weight">Enter weight (g)</string>
     <string name="parcel_weight_title">Parcel weight</string>
     <string name="parcel_weight_hint">Weight in grams</string>
-    <string name="add_box">Add Box</string>
-    <string name="linked_boxes">Linked Boxes</string>
-    <string name="box_added">Box added</string>
     <string name="box_not_found">Box not found in catalog</string>
-    <string name="box_scan_error">Box scan failed</string>
     <string name="error_add_box">Failed to add box</string>
     <string name="error_remove_box">Failed to remove box</string>
     <string name="pack_requires_parcel">Pack requires at least one parcel</string>
-    <string name="boxes_count_fmt">%1$d boxes</string>
     <string name="box_weight_fmt">%1$s kg</string>
-    <string name="complete_collection">Complete Collection</string>
+    <string name="box_status_packed">Packed</string>
+    <string name="box_status_picked_up">Picked up</string>
+    <string name="box_status_delivered">Delivered</string>
     <string name="tab_products">Products</string>
     <string name="tab_boxes">Boxes</string>
     <string name="parcel_badge">Parcel</string>
@@ -319,7 +286,6 @@
     <string name="task_enter_cell">Enter address</string>
     <string name="task_enter_document">Enter document number</string>
     <string name="task_manual_entry">Enter manually</string>
-    <string name="task_scan_prompt">Scan the code</string>
     <string name="task_scan_cell_prompt">Scan the shelf label</string>
     <string name="task_scan_product_prompt">Scan the product</string>
     <string name="task_scan_batch_prompt">Scan the batch label</string>
@@ -370,7 +336,7 @@
     <string name="device_link_error_other_server">This QR code is for a different server.</string>
     <string name="device_link_error_unreachable">No connection to the server. Check the network.</string>
     <string name="device_link_error_generic">Could not connect the device. Try again.</string>
-    <string name="line_batch_label_qty">By batch label: %1$.0f</string>
+    <string name="line_batch_label_qty">By batch label: %1$s</string>
     <string name="guided_leave_title">Leave the document?</string>
     <string name="guided_leave_message">The work will be paused: what is counted is kept, and you can continue the document later.</string>
     <string name="guided_leave_confirm">Pause and leave</string>

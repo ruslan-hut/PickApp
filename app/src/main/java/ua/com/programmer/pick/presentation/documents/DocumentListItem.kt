@@ -30,6 +30,7 @@ import ua.com.programmer.pick.R
 import ua.com.programmer.pick.domain.model.Document
 import ua.com.programmer.pick.domain.model.DocumentState
 import ua.com.programmer.pick.presentation.common.ClientLanguageChip
+import ua.com.programmer.pick.presentation.common.formatQuantity
 import ua.com.programmer.pick.ui.theme.CardShape
 import ua.com.programmer.pick.ui.theme.ChipShape
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -195,7 +196,7 @@ fun DocumentListItem(
             ) {
                 if (requiresPlan) {
                     Text(
-                        text = stringResource(R.string.planned, document.totalPlanned),
+                        text = stringResource(R.string.planned, formatQuantity(document.totalPlanned)),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isComplete) {
                             MaterialTheme.colorScheme.onSecondaryContainer
@@ -207,7 +208,7 @@ fun DocumentListItem(
                     Spacer(modifier = Modifier.width(0.dp))
                 }
                 Text(
-                    text = stringResource(R.string.actual, document.totalActual),
+                    text = stringResource(R.string.actual, formatQuantity(document.totalActual)),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isComplete) {
                         MaterialTheme.colorScheme.onSecondaryContainer

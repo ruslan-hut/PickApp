@@ -101,6 +101,7 @@ import ua.com.programmer.pick.ui.theme.ButtonShape
 import ua.com.programmer.pick.presentation.common.LocalNotices
 import ua.com.programmer.pick.presentation.common.NoticesHost
 import ua.com.programmer.pick.presentation.common.OfflineBanner
+import ua.com.programmer.pick.presentation.common.formatQuantity
 import ua.com.programmer.pick.presentation.common.formatWeightKg
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -362,16 +363,11 @@ fun DocumentDetailScreen(
     // Dismissing or tapping OK both navigate back — the screen is no longer
     // valid for the doc that's been reassigned away.
     lockLost?.let { event ->
-        val droppedFormatted = if (event.droppedActualSum == event.droppedActualSum.toLong().toDouble()) {
-            event.droppedActualSum.toLong().toString()
-        } else {
-            String.format("%.1f", event.droppedActualSum)
-        }
         val message = if (event.droppedLineCount > 0) {
             resources.getString(
                 R.string.lock_lost_dialog_message_fmt,
                 event.droppedLineCount,
-                droppedFormatted,
+                formatQuantity(event.droppedActualSum),
             )
         } else {
             resources.getString(R.string.lock_lost_dialog_message_zero)
@@ -848,7 +844,7 @@ private fun PinnedProgressBar(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.actual, totalActual),
+                        text = stringResource(R.string.actual, formatQuantity(totalActual)),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (isOverCollected) MaterialTheme.colorScheme.onErrorContainer
                         else onContainerColor
@@ -1044,7 +1040,7 @@ private fun DocumentHeaderCard(
                 Column {
                     if (requiresPlan) {
                         Text(
-                            text = stringResource(R.string.planned, totalPlanned),
+                            text = stringResource(R.string.planned, formatQuantity(totalPlanned)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (isComplete) {
                                 MaterialTheme.colorScheme.onSecondaryContainer
@@ -1055,7 +1051,7 @@ private fun DocumentHeaderCard(
                         Spacer(modifier = Modifier.height(2.dp))
                     }
                     Text(
-                        text = stringResource(R.string.actual, totalActual),
+                        text = stringResource(R.string.actual, formatQuantity(totalActual)),
                         style = MaterialTheme.typography.titleMedium,
                         color = when {
                             isOverCollected -> MaterialTheme.colorScheme.onErrorContainer
@@ -1462,9 +1458,9 @@ private fun DocumentBoxRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = if (box.seat > 0) {
-                        stringResource(R.string.label_seat_fmt, box.seat) + " · " + box.status
+                        stringResource(R.string.label_seat_fmt, box.seat) + " · " + boxStatusLabel(box.status)
                     } else {
-                        box.status
+                        boxStatusLabel(box.status)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1494,6 +1490,14 @@ private fun DocumentBoxRow(
             }
         }
     }
+}
+
+@Composable
+private fun boxStatusLabel(status: String): String = when (status) {
+    "PACKED" -> stringResource(R.string.box_status_packed)
+    "PICKED_UP" -> stringResource(R.string.box_status_picked_up)
+    "DELIVERED" -> stringResource(R.string.box_status_delivered)
+    else -> status
 }
 
 /**

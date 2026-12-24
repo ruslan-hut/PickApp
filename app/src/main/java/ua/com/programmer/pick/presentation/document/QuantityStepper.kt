@@ -32,6 +32,7 @@ import ua.com.programmer.pick.presentation.common.DialogConfirmButton
 import ua.com.programmer.pick.presentation.common.DialogDismissButton
 import ua.com.programmer.pick.presentation.common.PickDialog
 import ua.com.programmer.pick.presentation.common.QuantityDialog
+import ua.com.programmer.pick.presentation.common.formatQuantity
 
 @Composable
 fun QuantityStepper(
@@ -209,15 +210,7 @@ private fun QuantityOverflowDialog(
 ) {
     AlertMessageDialog(
         title = stringResource(R.string.quantity_overflow_title),
-        message = stringResource(R.string.quantity_overflow_fmt, entered, maxValue),
+        message = stringResource(R.string.quantity_overflow_fmt, formatQuantity(entered), formatQuantity(maxValue)),
         onDismiss = onDismiss
     )
-}
-
-private fun formatQuantity(value: Double): String {
-    return if (value == value.toLong().toDouble()) {
-        value.toLong().toString()
-    } else {
-        String.format("%.1f", value)
-    }
 }
