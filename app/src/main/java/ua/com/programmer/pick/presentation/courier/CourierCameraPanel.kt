@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -35,12 +34,15 @@ fun CourierCameraPanel(
         if (!hasPermission) launcher.launch(Manifest.permission.CAMERA)
     }
     if (hasPermission) {
-        val previewView = remember { PreviewView(context) }
+        val previewView = remember {
+            // A TextureView: a SurfaceView ignores the rounded clip.
+            PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
+        }
         LaunchedEffect(previewView) {
             // The label of the previous scan may be read again on purpose.
             scanner.resetDebounce()
             scanner.startCamera(lifecycleOwner, previewView)
         }
-        AndroidView(factory = { previewView }, modifier = modifier.clipToBounds())
+        AndroidView(factory = { previewView }, modifier = modifier)
     }
 }

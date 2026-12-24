@@ -290,7 +290,7 @@
     <string name="courier_already_fmt">Вже в реєстрі: %1$s</string>
     <string name="courier_already_scanned_fmt">Вже відскановано: %1$s</string>
     <string name="courier_saved_offline_fmt">Немає зв\'язку. Збережено, буде надіслано пізніше: %1$s</string>
-    <string name="courier_undo_title">Скасувати скан</string>
+    <string name="courier_undo_title">Прибрати посилку?</string>
     <string name="courier_undo_message_fmt">Прибрати %1$s (документ %2$s) з реєстру?</string>
     <string name="courier_undo_confirm">Прибрати</string>
     <string name="courier_undone_fmt">Прибрано з реєстру: %1$s</string>

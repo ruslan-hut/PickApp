@@ -270,7 +270,7 @@
     <string name="courier_already_fmt">Уже в реестре: %1$s</string>
     <string name="courier_already_scanned_fmt">Уже отсканировано: %1$s</string>
     <string name="courier_saved_offline_fmt">Нет связи. Сохранено, будет отправлено позже: %1$s</string>
-    <string name="courier_undo_title">Отменить скан</string>
+    <string name="courier_undo_title">Убрать посылку?</string>
     <string name="courier_undo_message_fmt">Убрать %1$s (документ %2$s) из реестра?</string>
     <string name="courier_undo_confirm">Убрать</string>
     <string name="courier_undone_fmt">Убрано из реестра: %1$s</string>

@@ -102,9 +102,9 @@ class CourierViewModel @Inject constructor(
         setCameraOpen(false)
         _uiState.update { it.copy(tab = CourierTab.CURRENT) }
         if (!repository.scan(code)) {
-            showNotice(R.string.courier_already_scanned_fmt, code)
+            showNotice(R.string.courier_already_scanned_fmt, code, isWarning = true)
         } else if (!_uiState.value.isOnline) {
-            showNotice(R.string.courier_saved_offline_fmt, code)
+            showNotice(R.string.courier_saved_offline_fmt, code, isWarning = true)
         }
     }
 
@@ -189,6 +189,8 @@ class CourierViewModel @Inject constructor(
     private fun refuse(message: String) =
         _uiState.update { it.copy(notice = CourierNotice(isError = true, serverText = message)) }
 
-    private fun showNotice(resId: Int, arg: String = "", isError: Boolean = false) =
-        _uiState.update { it.copy(notice = CourierNotice(isError = isError, resId = resId, arg = arg)) }
+    private fun showNotice(resId: Int, arg: String = "", isError: Boolean = false, isWarning: Boolean = false) =
+        _uiState.update {
+            it.copy(notice = CourierNotice(isError = isError, isWarning = isWarning, resId = resId, arg = arg))
+        }
 }

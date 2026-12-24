@@ -13,6 +13,7 @@ enum class CourierTab { CURRENT, CLOSED }
 /** The last thing that happened, on top of the list until the next one. */
 data class CourierNotice(
     val isError: Boolean,
+    val isWarning: Boolean = false,
     /** Server-authored text, shown verbatim; otherwise [resId] with [arg]. */
     val serverText: String? = null,
     @param:StringRes val resId: Int = 0,
@@ -49,6 +50,9 @@ data class CourierUiState(
 
     val rejectedScans: List<CourierOperation>
         get() = operations.filter { it.type == CourierOperationType.SCAN && it.isRejected }.asReversed()
+
+    val hasCurrentWork: Boolean
+        get() = parcels.isNotEmpty() || pendingScans.isNotEmpty() || rejectedScans.isNotEmpty()
 
     val closed: List<ClosedPickup>
         get() = pickups.filter { it.status == CourierPickupStatus.CLOSED }.map { pickup ->

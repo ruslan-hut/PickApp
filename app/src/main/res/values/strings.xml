@@ -290,7 +290,7 @@
     <string name="courier_already_fmt">Already in the registry: %1$s</string>
     <string name="courier_already_scanned_fmt">Already scanned: %1$s</string>
     <string name="courier_saved_offline_fmt">No connection. Saved, will be sent later: %1$s</string>
-    <string name="courier_undo_title">Cancel the scan</string>
+    <string name="courier_undo_title">Remove the parcel?</string>
     <string name="courier_undo_message_fmt">Remove %1$s (document %2$s) from the registry?</string>
     <string name="courier_undo_confirm">Remove</string>
     <string name="courier_undone_fmt">Removed from the registry: %1$s</string>

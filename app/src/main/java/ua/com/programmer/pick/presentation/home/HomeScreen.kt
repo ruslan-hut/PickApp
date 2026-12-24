@@ -166,20 +166,11 @@ fun HomeScreen(
                         )
                     }
                     item {
-                        OutlinedCard(
-                            onClick = onCourierClick,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            colors = CardDefaults.outlinedCardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.courier_home_card),
-                                modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
+                        DocumentTypeButton(
+                            description = stringResource(R.string.courier_home_card),
+                            isSelected = false,
+                            onClick = onCourierClick
+                        )
                     }
                 }
 

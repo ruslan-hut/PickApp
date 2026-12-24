@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -50,6 +51,7 @@ import ua.com.programmer.pick.domain.model.CourierOperation
 import ua.com.programmer.pick.domain.model.CourierParcel
 import ua.com.programmer.pick.domain.model.CourierParcelStatus
 import ua.com.programmer.pick.domain.model.CourierPickup
+import ua.com.programmer.pick.domain.model.TaskMessage
 import ua.com.programmer.pick.presentation.common.ConfirmDialog
 import ua.com.programmer.pick.presentation.common.DestructiveConfirmDialog
 import ua.com.programmer.pick.presentation.common.EmptyState
@@ -59,6 +61,8 @@ import ua.com.programmer.pick.presentation.common.OfflineBanner
 import ua.com.programmer.pick.presentation.common.PickAppBar
 import ua.com.programmer.pick.presentation.common.PickElevatedCard
 import ua.com.programmer.pick.presentation.common.PickOutlinedCard
+import ua.com.programmer.pick.presentation.task.TaskMessageBanner
+import ua.com.programmer.pick.ui.theme.CardShape
 import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -145,6 +149,11 @@ fun CourierScreen(
                 },
             )
         },
+        bottomBar = {
+            if (uiState.tab == CourierTab.CURRENT && uiState.hasCurrentWork) {
+                CloseBar(uiState, onClose = { uiState.current?.let { confirm = CourierConfirm.Close(it) } })
+            }
+        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -173,15 +182,16 @@ fun CourierScreen(
                     scanner = cameraScanner,
                     onPermissionDenied = { onCameraOpen(false) },
                     modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                         .fillMaxWidth()
-                        .height(220.dp),
+                        .height(220.dp)
+                        .clip(CardShape),
                 )
             }
             when (uiState.tab) {
                 CourierTab.CURRENT -> CurrentTab(
                     uiState = uiState,
                     onUndo = { confirm = CourierConfirm.Undo(it) },
-                    onClose = { uiState.current?.let { confirm = CourierConfirm.Close(it) } },
                     onDismissOperation = onDismissOperation,
                     modifier = Modifier.weight(1f),
                 )
@@ -235,30 +245,25 @@ fun CourierScreen(
     }
 }
 
+/** Same banner as on the guided task screen. */
 @Composable
 private fun NoticeBar(notice: CourierNotice) {
-    Surface(
-        color = if (notice.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (notice.isError) {
-            MaterialTheme.colorScheme.onError
-        } else {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
+    TaskMessageBanner(
+        message = TaskMessage(
+            level = when {
+                notice.isError -> TaskMessage.LEVEL_ERROR
+                notice.isWarning -> TaskMessage.LEVEL_WARNING
+                else -> TaskMessage.LEVEL_INFO
+            },
             text = notice.serverText ?: stringResource(notice.resId, notice.arg),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-    }
+        ),
+    )
 }
 
 @Composable
 private fun CurrentTab(
     uiState: CourierUiState,
     onUndo: (CourierParcel) -> Unit,
-    onClose: () -> Unit,
     onDismissOperation: (CourierOperation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -266,7 +271,7 @@ private fun CurrentTab(
     val pending = uiState.pendingScans
     val rejected = uiState.rejectedScans
     Column(modifier = modifier.fillMaxWidth()) {
-        if (parcels.isEmpty() && pending.isEmpty() && rejected.isEmpty()) {
+        if (!uiState.hasCurrentWork) {
             EmptyState(
                 title = stringResource(R.string.courier_empty_title),
                 message = stringResource(R.string.courier_empty_message),
@@ -274,11 +279,19 @@ private fun CurrentTab(
             )
             return@Column
         }
-        SummaryCard(uiState.current, pending.size)
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(vertical = 4.dp),
+            contentPadding = PaddingValues(bottom = 8.dp),
         ) {
+            // Always there, even empty: the first item anchors the scroll, so a
+            // new card shows up under it instead of above the visible area.
+            item(key = "summary") {
+                if (uiState.current != null || pending.isNotEmpty()) {
+                    SummaryCard(uiState.current, pending.size)
+                } else {
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
             operationItems(rejected, onDismissOperation)
             operationItems(pending, onDismissOperation)
             items(parcels, key = { "p" + it.documentId }) { parcel ->
@@ -289,18 +302,29 @@ private fun CurrentTab(
                 )
             }
         }
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            val reason = when {
-                !uiState.isOnline -> R.string.courier_close_offline
-                pending.isNotEmpty() -> R.string.courier_close_unsent
-                else -> null
-            }
+    }
+}
+
+/** Docked like the document's action bar. */
+@Composable
+private fun CloseBar(uiState: CourierUiState, onClose: () -> Unit) {
+    val reason = when {
+        !uiState.isOnline -> R.string.courier_close_offline
+        uiState.pendingScans.isNotEmpty() -> R.string.courier_close_unsent
+        else -> null
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             if (reason != null) {
                 Text(
                     text = stringResource(reason),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             LoadingButton(
@@ -318,21 +342,26 @@ private fun CurrentTab(
 private fun SummaryCard(pickup: CourierPickup?, pendingCount: Int) {
     PickElevatedCard(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             if (pickup != null) {
                 Text(
                     text = stringResource(R.string.courier_registry_fmt, pickup.number),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                Text(text = totals(pickup), style = MaterialTheme.typography.bodyMedium)
             }
-            Text(text = totals(pickup), style = MaterialTheme.typography.bodyLarge)
             if (pendingCount > 0) {
                 Text(
                     text = stringResource(R.string.courier_pending_count_fmt, pendingCount),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -360,9 +389,9 @@ private fun LazyListScope.operationItems(
 
 @Composable
 private fun ParcelCard(parcel: CourierParcel, canUndo: Boolean, onUndo: (() -> Unit)?) {
-    PickOutlinedCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+    PickOutlinedCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -379,7 +408,7 @@ private fun ParcelCard(parcel: CourierParcel, canUndo: Boolean, onUndo: (() -> U
                 IconButton(onClick = onUndo, enabled = canUndo) {
                     Icon(
                         painter = painterResource(R.drawable.outline_delete_24),
-                        contentDescription = stringResource(R.string.courier_undo_title),
+                        contentDescription = stringResource(R.string.courier_undo_confirm),
                     )
                 }
             }
@@ -413,21 +442,24 @@ private fun StatusCard(
     isError: Boolean,
     onDismiss: (() -> Unit)?,
 ) {
-    val container = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
+    val container = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface
     val content: Color =
-        if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+        if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+    val accent = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
     PickOutlinedCard(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        borderColor = accent,
         containerColor = container,
         contentColor = content,
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(if (isError) R.drawable.outline_error_24 else R.drawable.outline_schedule_24),
                 contentDescription = null,
+                tint = accent,
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.width(12.dp))
@@ -501,7 +533,14 @@ private fun ClosedCard(
             onDismiss = { onDismissOperation(refusal) },
         )
     }
-    PickOutlinedCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+    PickOutlinedCard(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        borderColor = if (item.isHandoverPending) {
+            MaterialTheme.colorScheme.tertiary
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        },
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.courier_registry_fmt, pickup.number),
@@ -514,7 +553,6 @@ private fun ClosedCard(
                 Text(
                     text = stringResource(R.string.courier_handover_waiting),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
                 )
             } else {
                 LoadingButton(
