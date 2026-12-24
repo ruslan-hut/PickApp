@@ -34,12 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ua.com.programmer.pick.R
 import ua.com.programmer.pick.domain.model.Document
-import java.text.DateFormat
-import java.util.Date
 import ua.com.programmer.pick.presentation.common.DialogConfirmButton
 import ua.com.programmer.pick.presentation.common.DialogDismissButton
 import ua.com.programmer.pick.presentation.common.PickDialog
 import ua.com.programmer.pick.ui.theme.CardShape
+import ua.com.programmer.pick.presentation.common.formatDayTime
 
 // Parking: a collected document set aside between Collect and Pack (e.g. for
 // relabelling). Whether to offer park / resume is the server's call
@@ -97,7 +96,7 @@ internal fun ParkedBar(
             }
             document.parkedAt?.let {
                 Text(
-                    text = stringResource(R.string.parked_since, formatParkedAt(it)),
+                    text = stringResource(R.string.parked_since, formatDayTime(it)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
@@ -191,6 +190,3 @@ internal fun ParkDialog(
         }
     }
 }
-
-private fun formatParkedAt(epochMs: Long): String =
-    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(epochMs))

@@ -28,13 +28,15 @@ import ua.com.programmer.pick.data.sync.sessionLost
 import ua.com.programmer.pick.domain.repository.DocumentRepository
 import ua.com.programmer.pick.presentation.navigation.Screen
 import javax.inject.Inject
+import ua.com.programmer.pick.core.util.NetworkMonitor
 
 @HiltViewModel
 class DocumentsViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
     private val syncOrchestrator: SyncOrchestrator,
     private val appPreferences: AppPreferences,
-    private val documentTypeConfigProvider: DocumentTypeConfigProvider
+    private val documentTypeConfigProvider: DocumentTypeConfigProvider,
+    networkMonitor: NetworkMonitor
 ) : ViewModel() {
 
     companion object {
@@ -62,6 +64,9 @@ class DocumentsViewModel @Inject constructor(
         observeDocuments()
         observeSelection()
         observeSession()
+        networkMonitor.isOnline
+            .onEach { online -> _uiState.update { it.copy(isOnline = online) } }
+            .launchIn(viewModelScope)
     }
 
     private fun observeSession() {

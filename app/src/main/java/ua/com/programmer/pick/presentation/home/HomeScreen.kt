@@ -51,6 +51,7 @@ import ua.com.programmer.pick.presentation.common.PickAppBar
 import ua.com.programmer.pick.presentation.common.PickElevatedCard
 import ua.com.programmer.pick.presentation.common.SectionHeader
 import ua.com.programmer.pick.presentation.common.StatusIndicator
+import ua.com.programmer.pick.presentation.common.NoticesHost
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +72,7 @@ fun HomeScreen(
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { NoticesHost() },
         topBar = {
             PickAppBar(
                 title = stringResource(R.string.title_app),

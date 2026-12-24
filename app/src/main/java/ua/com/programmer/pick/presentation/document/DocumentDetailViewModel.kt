@@ -111,6 +111,9 @@ class DocumentDetailViewModel @Inject constructor(
         subscribeToDocumentTypeConfigs()
         subscribeToOrchestratorEvents()
         subscribeToScanOnly()
+        networkMonitor.isOnline
+            .onEach { online -> _uiState.update { it.copy(isOnline = online) } }
+            .launchIn(viewModelScope)
     }
 
     private fun subscribeToScanOnly() {
@@ -185,7 +188,10 @@ class DocumentDetailViewModel @Inject constructor(
 
         // Reset state completely when loading a different document.
         if (currentDocumentId != documentId) {
-            _uiState.value = DocumentDetailUiState(isLoading = true)
+            // The device-wide flags are collected once, in init.
+            _uiState.update {
+                DocumentDetailUiState(isLoading = true, scanOnly = it.scanOnly, isOnline = it.isOnline)
+            }
         } else {
             _uiState.update { it.copy(isLoading = true, hasStageLock = false) }
         }
@@ -352,7 +358,7 @@ class DocumentDetailViewModel @Inject constructor(
                 _uiState.update { it.copy(selectedLineId = productLine.id, scanFocusSeq = it.scanFocusSeq + 1) }
                 _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_ALREADY_COMPLETED))
             } else {
-                _uiEvents.emit(DocumentDetailUiEvent.ShowToast(ToastMessage.BOX_NOT_FOUND))
+                _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.BOX_NOT_FOUND))
             }
             return
         }
@@ -394,7 +400,7 @@ class DocumentDetailViewModel @Inject constructor(
                 }
 
                 if (productId == null) {
-                    _uiEvents.emit(DocumentDetailUiEvent.ShowToast(ToastMessage.PRODUCT_NOT_FOUND))
+                    _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_NOT_FOUND))
                     return
                 }
 
@@ -508,7 +514,7 @@ class DocumentDetailViewModel @Inject constructor(
                         // Barcode is genuinely unknown to the ERP — a catalogue
                         // gap, not a "wrong document" situation. Say so instead
                         // of the misleading "not in this document".
-                        _uiEvents.emit(DocumentDetailUiEvent.ShowToast(ToastMessage.PRODUCT_NOT_FOUND))
+                        _uiEvents.emit(DocumentDetailUiEvent.ShowBarcodeAlert(BarcodeAlertType.PRODUCT_NOT_FOUND))
                         return
                     }
                     scannedBatch = hit.batch

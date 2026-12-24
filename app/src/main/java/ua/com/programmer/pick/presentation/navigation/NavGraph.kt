@@ -55,6 +55,9 @@ import ua.com.programmer.pick.presentation.settings.SettingsScreen
 import ua.com.programmer.pick.presentation.splash.SplashScreen
 import ua.com.programmer.pick.presentation.splash.SplashViewModel
 import ua.com.programmer.pick.presentation.task.TaskScreen
+import androidx.compose.runtime.CompositionLocalProvider
+import ua.com.programmer.pick.presentation.common.LocalNotices
+import ua.com.programmer.pick.presentation.common.rememberNotices
 
 @Composable
 fun PickNavGraph(
@@ -102,6 +105,7 @@ fun PickNavGraph(
             }
         }
     ) { paddingValues ->
+        CompositionLocalProvider(LocalNotices provides rememberNotices()) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
@@ -383,6 +387,7 @@ fun PickNavGraph(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
+        }
         }
     }
 }

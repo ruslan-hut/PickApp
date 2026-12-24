@@ -18,10 +18,10 @@ Consistency pass over every screen and dialog. One stage — one commit.
 
 ## Stage 3. Presenting data
 
-- [ ] 9. A failed scan is a red dialog in one case and a snackbar in another
-- [ ] 10. Snackbar and system Toast on the same screen
-- [ ] 11. No "Offline" banner on the document list and the classic document
-- [ ] 12. Weight in g and in kg; two date formats
+- [x] 9. A failed scan is a red dialog in one case and a snackbar in another
+- [x] 10. Snackbar and system Toast on the same screen
+- [x] 11. No "Offline" banner on the document list and the classic document
+- [x] 12. Weight in g and in kg; two date formats
 
 ## Stage 4. Look
 

@@ -1,6 +1,5 @@
 package ua.com.programmer.pick.presentation.task
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,6 +45,9 @@ import ua.com.programmer.pick.presentation.common.DestructiveConfirmDialog
 import ua.com.programmer.pick.presentation.common.OfflineBanner
 import ua.com.programmer.pick.presentation.common.PickAppBar
 import ua.com.programmer.pick.presentation.common.QuantityDialog
+import ua.com.programmer.pick.presentation.common.LocalNotices
+import ua.com.programmer.pick.presentation.common.NoticesHost
+import androidx.compose.ui.platform.LocalResources
 
 /**
  * One screen for every guided task. It renders `title / hint / lock_info /
@@ -69,7 +70,8 @@ fun TaskScreen(
     viewModel: TaskViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val notices = LocalNotices.current
+    val resources = LocalResources.current
     val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -87,11 +89,8 @@ fun TaskScreen(
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
-                is TaskUiEvent.ShowToast -> Toast.makeText(
-                    context,
-                    event.serverText ?: context.getString(event.messageType.resId),
-                    Toast.LENGTH_LONG,
-                ).show()
+                is TaskUiEvent.ShowToast ->
+                    notices.show(event.serverText ?: resources.getString(event.messageType.resId))
 
                 is TaskUiEvent.NavigateHome -> onNavigateHome()
                 is TaskUiEvent.NavigateToDocuments -> onNavigateToDocuments(event.documentId)
@@ -142,6 +141,7 @@ fun TaskScreen(
 
     Scaffold(
         modifier = modifier,
+        snackbarHost = { NoticesHost() },
         topBar = {
             PickAppBar(
                 title = typeLabel ?: stringResource(R.string.task_title),

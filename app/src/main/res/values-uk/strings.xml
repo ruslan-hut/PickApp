@@ -257,7 +257,7 @@
     <string name="error_remove_box">Не вдалося видалити коробку</string>
     <string name="pack_requires_parcel">Потрібна хоча б одна посилка для завершення пакування</string>
     <string name="boxes_count_fmt">%1$d коробок</string>
-    <string name="box_weight_fmt">%1$dг</string>
+    <string name="box_weight_fmt">%1$s кг</string>
     <string name="complete_collection">Завершити збирання</string>
     <string name="tab_products">Товари</string>
     <string name="tab_boxes">Коробки</string>

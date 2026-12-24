@@ -1,7 +1,5 @@
 package ua.com.programmer.pick.presentation.document
 
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -47,8 +45,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -107,6 +103,10 @@ import ua.com.programmer.pick.presentation.common.DialogDismissButton
 import ua.com.programmer.pick.presentation.common.PickDialog
 import ua.com.programmer.pick.presentation.common.QuantityDialog
 import ua.com.programmer.pick.ui.theme.ButtonShape
+import ua.com.programmer.pick.presentation.common.LocalNotices
+import ua.com.programmer.pick.presentation.common.NoticesHost
+import ua.com.programmer.pick.presentation.common.OfflineBanner
+import ua.com.programmer.pick.presentation.common.formatWeightKg
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,11 +124,10 @@ fun DocumentDetailScreen(
     var guidedManualCell by remember { mutableStateOf(false) }
     var guidedQtyOpen by remember { mutableStateOf(false) }
     val hostView = LocalView.current
-    val hostContext = LocalContext.current
     val hostLifecycle = LocalLifecycleOwner.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val listState = rememberLazyListState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val notices = LocalNotices.current
     val resources = LocalResources.current
     var barcodeAlert by remember { mutableStateOf<BarcodeAlertType?>(null) }
     // Dialog: ask user whether to save before leaving
@@ -152,8 +151,7 @@ fun DocumentDetailScreen(
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is DocumentDetailUiEvent.ShowToast -> {
-                    val message = resources.getString(event.messageType.resId)
-                    snackbarHostState.showSnackbar(message)
+                    notices.show(resources.getString(event.messageType.resId))
                 }
                 is DocumentDetailUiEvent.ShowBarcodeAlert -> {
                     barcodeAlert = event.alertType
@@ -168,14 +166,10 @@ fun DocumentDetailScreen(
                     lockLost = event
                 }
                 is DocumentDetailUiEvent.GuidedToast -> {
-                    Toast.makeText(
-                        hostContext,
-                        event.serverText ?: hostContext.getString(event.messageType.resId),
-                        Toast.LENGTH_LONG,
-                    ).show()
+                    notices.show(event.serverText ?: resources.getString(event.messageType.resId))
                 }
                 is DocumentDetailUiEvent.ShowText -> {
-                    snackbarHostState.showSnackbar(resources.getString(event.resId, *event.args.toTypedArray()))
+                    notices.show(resources.getString(event.resId, *event.args.toTypedArray()))
                 }
                 is DocumentDetailUiEvent.GuidedVibrate -> {
                     hostView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
@@ -538,7 +532,7 @@ fun DocumentDetailScreen(
                 scrollBehavior = scrollBehavior
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { NoticesHost() },
         bottomBar = {
             val g = guided
             when {
@@ -595,6 +589,8 @@ fun DocumentDetailScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            // The guided panel carries its own.
+            OfflineBanner(isOffline = !uiState.isOnline && guided == null)
             if (searchVisible) {
                 val searchFocus = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -1478,7 +1474,7 @@ private fun DocumentBoxRow(
             }
             if (box.isParcel) {
                 Text(
-                    text = stringResource(R.string.box_weight_fmt, box.weight),
+                    text = stringResource(R.string.box_weight_fmt, formatWeightKg(box.weight / 1000.0)),
                     style = MaterialTheme.typography.titleMedium
                 )
             }

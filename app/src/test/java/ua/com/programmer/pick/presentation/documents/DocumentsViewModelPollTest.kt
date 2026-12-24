@@ -50,6 +50,7 @@ class DocumentsViewModelPollTest {
             syncOrchestrator = orchestrator,
             appPreferences = mockk(relaxed = true) { every { selectedDocumentType } returns flowOf(null) },
             documentTypeConfigProvider = mockk(relaxed = true) { every { configs } returns flowOf(emptyMap()) },
+            networkMonitor = mockk { every { isOnline } returns flowOf(true) },
         )
 
         vm.pollDocuments()
@@ -65,6 +66,7 @@ class DocumentsViewModelPollTest {
             },
             appPreferences = mockk(relaxed = true) { every { selectedDocumentType } returns flowOf(null) },
             documentTypeConfigProvider = mockk(relaxed = true) { every { configs } returns flowOf(types) },
+            networkMonitor = mockk { every { isOnline } returns flowOf(true) },
         )
 
     @Test

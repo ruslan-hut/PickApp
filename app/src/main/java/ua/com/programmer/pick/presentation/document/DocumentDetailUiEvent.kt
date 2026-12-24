@@ -35,7 +35,6 @@ sealed class DocumentDetailUiEvent {
 }
 
 enum class ToastMessage(@StringRes val resId: Int) {
-    PRODUCT_NOT_FOUND(R.string.product_not_found),
     ERROR_SAVING(R.string.error_saving),
     DOCUMENT_TAKEN_INTO_WORK(R.string.document_taken_into_work),
     DOCUMENT_PACKAGED(R.string.document_packaged),
@@ -52,7 +51,6 @@ enum class ToastMessage(@StringRes val resId: Int) {
     DOCUMENT_TAKEN_BY_OTHER(R.string.document_taken_by_other),
     CANNOT_EDIT_DOCUMENT(R.string.cannot_edit_document),
     CANNOT_RELEASE_DOCUMENT(R.string.cannot_release_document),
-    BOX_NOT_FOUND(R.string.box_not_found),
     BOX_ADD_FAILED(R.string.error_add_box),
     BOX_REMOVE_FAILED(R.string.error_remove_box),
     PACK_REQUIRES_PARCEL(R.string.pack_requires_parcel),
@@ -65,6 +63,10 @@ enum class ToastMessage(@StringRes val resId: Int) {
 }
 
 enum class BarcodeAlertType(@StringRes val resId: Int) {
+    /** Scanned barcode is not in the catalogue at all. */
+    PRODUCT_NOT_FOUND(R.string.product_not_found),
+    /** Pack stage: the code is neither a box nor a product of the document. */
+    BOX_NOT_FOUND(R.string.box_not_found),
     /** Scanned barcode does not match any line in the document. */
     PRODUCT_NOT_IN_DOCUMENT(R.string.product_not_in_document),
     /** Scanned product is already fully collected. */

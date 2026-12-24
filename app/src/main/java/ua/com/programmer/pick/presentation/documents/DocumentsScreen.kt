@@ -46,6 +46,8 @@ import ua.com.programmer.pick.presentation.common.EmptyState
 import ua.com.programmer.pick.presentation.common.PickAppBar
 import ua.com.programmer.pick.presentation.common.SearchBar
 import ua.com.programmer.pick.presentation.common.SessionBanner
+import ua.com.programmer.pick.presentation.common.NoticesHost
+import ua.com.programmer.pick.presentation.common.OfflineBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +96,7 @@ fun DocumentsScreen(
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { NoticesHost() },
         topBar = {
             PickAppBar(
                 title = uiState.selectedTypeTitle ?: stringResource(R.string.documents),
@@ -129,6 +132,7 @@ fun DocumentsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            OfflineBanner(isOffline = !uiState.isOnline)
             SessionBanner(sessionLost = uiState.sessionLost)
 
             // Search bar

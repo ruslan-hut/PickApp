@@ -8,6 +8,7 @@ data class DocumentsUiState(
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val sessionLost: Boolean = false,
+    val isOnline: Boolean = true,
     val query: String? = null,
     val errorMessage: String? = null,
     // Per-type capability flags keyed by document type code. Populated from

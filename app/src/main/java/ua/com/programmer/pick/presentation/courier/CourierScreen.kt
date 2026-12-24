@@ -63,10 +63,8 @@ import ua.com.programmer.pick.presentation.common.PickElevatedCard
 import ua.com.programmer.pick.presentation.common.PickOutlinedCard
 import ua.com.programmer.pick.presentation.task.TaskMessageBanner
 import ua.com.programmer.pick.ui.theme.CardShape
-import java.text.DecimalFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import ua.com.programmer.pick.presentation.common.formatWeightKg
+import ua.com.programmer.pick.presentation.common.formatDayTime
 
 /** What waits for the courier's confirmation. */
 private sealed interface CourierConfirm {
@@ -375,7 +373,7 @@ private fun LazyListScope.operationItems(
     items(operations, key = { "o" + it.seq }) { operation ->
         StatusCard(
             title = operation.target,
-            subtitle = formatTime(operation.clientTs),
+            subtitle = formatDayTime(operation.clientTs),
             status = if (operation.isRejected) {
                 operation.errorMessage.orEmpty()
             } else {
@@ -427,7 +425,7 @@ private fun ParcelText(parcel: CourierParcel) {
         overflow = TextOverflow.Ellipsis,
     )
     Text(
-        text = stringResource(R.string.courier_parcel_size_fmt, parcel.seats, formatWeight(parcel.weightKg)),
+        text = stringResource(R.string.courier_parcel_size_fmt, parcel.seats, formatWeightKg(parcel.weightKg)),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -527,7 +525,7 @@ private fun ClosedCard(
     item.refusal?.let { refusal ->
         StatusCard(
             title = stringResource(R.string.courier_registry_fmt, pickup.number),
-            subtitle = formatTime(refusal.clientTs),
+            subtitle = formatDayTime(refusal.clientTs),
             status = refusal.errorMessage.orEmpty(),
             isError = true,
             onDismiss = { onDismissOperation(refusal) },
@@ -613,9 +611,5 @@ private fun totals(pickup: CourierPickup?): String = stringResource(
     R.string.courier_totals_fmt,
     pickup?.shipments ?: 0,
     pickup?.seats ?: 0,
-    formatWeight(pickup?.weightKg ?: 0.0),
+    formatWeightKg(pickup?.weightKg ?: 0.0),
 )
-
-private fun formatWeight(kg: Double): String = DecimalFormat("0.##").format(kg)
-
-private fun formatTime(ts: Long): String = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(Date(ts))

@@ -23,6 +23,7 @@ data class ParkDialogState(
 )
 
 data class DocumentDetailUiState(
+    val isOnline: Boolean = true,
     val document: Document? = null,
     val lines: List<DocumentLine> = emptyList(),
     val productImages: Map<String, ProductImage> = emptyMap(),

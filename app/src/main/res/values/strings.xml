@@ -257,7 +257,7 @@
     <string name="error_remove_box">Failed to remove box</string>
     <string name="pack_requires_parcel">Pack requires at least one parcel</string>
     <string name="boxes_count_fmt">%1$d boxes</string>
-    <string name="box_weight_fmt">%1$dg</string>
+    <string name="box_weight_fmt">%1$s kg</string>
     <string name="complete_collection">Complete Collection</string>
     <string name="tab_products">Products</string>
     <string name="tab_boxes">Boxes</string>
