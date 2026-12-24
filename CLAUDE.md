@@ -33,7 +33,7 @@ runtime server setting — the server is fixed per build.
 - **Language**: Kotlin, JVM target 11
 - **UI**: Jetpack Compose + Material 3 (single Activity)
 - **DI**: Hilt (with KSP, not kapt)
-- **Database**: Room v9 with 13 entities, schema exported to `app/schemas/`
+- **Database**: Room v24 with 17 entities, schema exported to `app/schemas/`
 - **Networking**: Retrofit 3 + OkHttp 5 (REST device transport)
 - **Async**: Kotlin Coroutines + Flow + StateFlow
 - **Background**: WorkManager (15-min periodic sync)
@@ -154,6 +154,27 @@ Contract: server repo `docs/device-api.md` § "Shift marks". Invisible where
   server as-is; refusal texts are server-authored and shown verbatim.
 - `collecting_document` → confirmation before *End shift* (document untouched).
 - Builds send `shift` in `X-Device-Features`.
+
+### Courier Pickup (Nova Poshta waybills)
+
+Contract: server repo `docs/device-api.md` § "Courier pickup". Screen
+`presentation/courier/`, logic `CourierRepositoryImpl`.
+
+- **Every scan is queued first**, online too: table `courier_operations`
+  (scans and hand-overs), sent strictly in `seq` order with the original
+  `client_ts`. The general `OutgoingOperationEntity` queue is not used — it
+  drops an operation after 5 attempts.
+- **Only a server answer removes a row.** Network, 401, 5xx, a device verdict or
+  an answer without the envelope stop the pass and keep the row. 400 / 404 / 409
+  with a code and `FORBIDDEN_ROLE` are final: shown verbatim, never retried.
+  `already_in_pickup` is a success.
+- **Rows belong to a courier** (`user_id`) and survive logout.
+- **Close, undo and the PDF are online-only**; a registry does not close while
+  scans wait. Registries are cached in `courier_pickups` so a hand-over works
+  after an offline restart.
+- **The code is sent as scanned** — no parsing of the place number.
+- A courier has no document types: with an empty type list the Documents tab
+  shows whatever the server returns.
 
 ### Document Workflow
 

@@ -43,12 +43,6 @@ enum class MessageType {
     BOX_LOOKUP,
     BOX_LOOKUP_RESULT,
 
-    // Courier box operations
-    BOX_PICKUP_CONFIRM,
-    BOX_PICKUP_CONFIRM_RESULT,
-    BOX_DELIVERY_CONFIRM,
-    BOX_DELIVERY_CONFIRM_RESULT,
-
     // Product lookup
     PRODUCT_LOOKUP,
     PRODUCT_LOOKUP_RESULT,
@@ -575,62 +569,6 @@ sealed class SyncMessage {
         val error: String? = null
     ) : SyncMessage() {
         override val type = MessageType.BOX_LOOKUP_RESULT
-    }
-
-    // ============================================
-    // Courier Box Operation Messages
-    // ============================================
-
-    /**
-     * Client confirms box pickup (offline-capable)
-     */
-    data class BoxPickupConfirm(
-        override val id: String,
-        override val timestamp: String,
-        val barcode: String,
-        val offlineSeq: Int,
-        val clientTs: Long
-    ) : SyncMessage() {
-        override val type = MessageType.BOX_PICKUP_CONFIRM
-    }
-
-    /**
-     * Server response for box pickup confirm
-     */
-    data class BoxPickupConfirmResult(
-        override val id: String,
-        override val timestamp: String,
-        val success: Boolean,
-        val barcode: String? = null,
-        val wasNoop: Boolean = false
-    ) : SyncMessage() {
-        override val type = MessageType.BOX_PICKUP_CONFIRM_RESULT
-    }
-
-    /**
-     * Client confirms box delivery (offline-capable)
-     */
-    data class BoxDeliveryConfirm(
-        override val id: String,
-        override val timestamp: String,
-        val barcode: String,
-        val offlineSeq: Int,
-        val clientTs: Long
-    ) : SyncMessage() {
-        override val type = MessageType.BOX_DELIVERY_CONFIRM
-    }
-
-    /**
-     * Server response for box delivery confirm
-     */
-    data class BoxDeliveryConfirmResult(
-        override val id: String,
-        override val timestamp: String,
-        val success: Boolean,
-        val barcode: String? = null,
-        val wasNoop: Boolean = false
-    ) : SyncMessage() {
-        override val type = MessageType.BOX_DELIVERY_CONFIRM_RESULT
     }
 
     // ============================================

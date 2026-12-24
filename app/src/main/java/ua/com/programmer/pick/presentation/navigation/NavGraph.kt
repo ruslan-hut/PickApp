@@ -47,7 +47,7 @@ import ua.com.programmer.pick.presentation.shift.ShiftMarkViewModel
 import ua.com.programmer.pick.domain.model.ShiftAction
 import ua.com.programmer.pick.presentation.debug.DebugJournalScreen
 import ua.com.programmer.pick.presentation.profile.ProfileScreen
-import ua.com.programmer.pick.presentation.courier.CourierScreen
+import ua.com.programmer.pick.presentation.courier.CourierRoute
 import ua.com.programmer.pick.presentation.settings.ScannerSettingsScreen
 import ua.com.programmer.pick.presentation.settings.ScannerTestScreen
 import ua.com.programmer.pick.presentation.settings.PrinterTestScreen
@@ -328,7 +328,7 @@ fun PickNavGraph(
             }
 
             composable(route = Screen.Courier.route) {
-                CourierScreen(
+                CourierRoute(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

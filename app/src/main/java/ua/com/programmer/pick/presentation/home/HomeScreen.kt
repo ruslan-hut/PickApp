@@ -175,7 +175,7 @@ fun HomeScreen(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             Text(
-                                text = stringResource(R.string.courier_pickup) + " / " + stringResource(R.string.courier_delivery),
+                                text = stringResource(R.string.courier_home_card),
                                 modifier = Modifier.padding(16.dp),
                                 style = MaterialTheme.typography.titleMedium
                             )

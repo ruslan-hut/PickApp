@@ -26,6 +26,7 @@ import ua.com.programmer.pick.data.notice.QueueNoticeService
 import ua.com.programmer.pick.data.remote.transport.SyncTransport
 import ua.com.programmer.pick.data.sync.SyncOrchestrator
 import ua.com.programmer.pick.data.sync.SyncScheduler
+import ua.com.programmer.pick.domain.repository.CourierRepository
 import ua.com.programmer.pick.domain.repository.UserRepository
 import javax.inject.Inject
 
@@ -59,6 +60,9 @@ class PickApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var queueNoticeNotifier: QueueNoticeNotifier
 
+    @Inject
+    lateinit var courierRepository: CourierRepository
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val workManagerConfiguration: Configuration
@@ -81,6 +85,7 @@ class PickApplication : Application(), Configuration.Provider {
 
         // Initialize sync orchestrator
         syncOrchestrator.initialize()
+        courierRepository.start()
 
         // Schedule periodic background sync
         syncScheduler.schedulePeriodicSync()

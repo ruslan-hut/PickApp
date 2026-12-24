@@ -98,8 +98,6 @@ below; the response is parsed and emitted as the listed result message.
 | `BOX_ADD` | `POST device/documents/{id}/boxes` | `BOX_ADD_RESULT` |
 | `BOX_REMOVE` | `DELETE device/documents/{id}/boxes/{boxNumber}` | `BOX_REMOVE_RESULT` |
 | `BOX_LOOKUP` | `GET device/boxes/lookup?barcode=…` | `BOX_LOOKUP_RESULT` |
-| `BOX_PICKUP_CONFIRM` | `POST device/boxes/pickup` | `BOX_PICKUP_CONFIRM_RESULT` |
-| `BOX_DELIVERY_CONFIRM` | `POST device/boxes/delivery` | `BOX_DELIVERY_CONFIRM_RESULT` |
 | `LINE_PHOTO_UPLOAD_URL` | `POST device/documents/{id}/lines/{lineNumber}/photo-url` | `LINE_PHOTO_UPLOAD_URL_RESULT` |
 | (shipment label) | `GET device/documents/{id}/shipment/label` | shipment label result |
 | (shipment track) | `POST device/documents/{id}/shipment/track` | shipment track result |
@@ -771,41 +769,6 @@ server resolves it against the master catalog and, on a hit, returns the full
 
 ---
 
-### BOX_PICKUP_CONFIRM / BOX_DELIVERY_CONFIRM
-
-**Endpoints:** `POST device/boxes/pickup` / `POST device/boxes/delivery`
-
-Courier confirms box pickup / delivery. Both are offline-capable: the device
-assigns an `offline_seq` and a `client_ts`, queues the call when the REST request
-fails, and replays queued confirmations once connectivity returns.
-
-**Request payload:**
-```json
-{
-  "id": "143",
-  "type": "BOX_PICKUP_CONFIRM",
-  "timestamp": "2024-01-01T12:00:00Z",
-  "payload": { "barcode": "BX-7788", "offline_seq": 12, "client_ts": 1712000000000 }
-}
-```
-
-`BOX_DELIVERY_CONFIRM` has the identical payload shape.
-
-**Result:**
-```json
-{
-  "id": "144",
-  "type": "BOX_PICKUP_CONFIRM_RESULT",
-  "timestamp": "2024-01-01T12:00:00Z",
-  "payload": { "success": true, "barcode": "BX-7788", "was_noop": false }
-}
-```
-
-`was_noop: true` means the confirmation had already been applied (idempotent
-replay) — not an error.
-
----
-
 ### FORCE_RELEASE_REQUEST
 
 Server-initiated request to release the worker's stage lock cooperatively.
@@ -1081,7 +1044,8 @@ Client                                         Server                ERP
      `STAGE_PAUSE`) go through the `OutgoingOperationEntity` queue.
    - Line edits are carried as per-line `is_dirty` rows and reconciled by the
      resync worker.
-   - Courier box confirmations carry an `offline_seq` for idempotent replay.
+   - Courier waybill scans and hand-overs wait in their own `courier_operations`
+     queue (server repo `docs/device-api.md` § "Courier pickup").
 3. On the next successful request: drain the `OutgoingOperationEntity` queue and
    resync.
 4. Conflicts: server wins for documents not locked by this device; for

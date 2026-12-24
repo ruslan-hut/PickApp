@@ -10,6 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import ua.com.programmer.pick.data.local.database.AppDatabase
 import ua.com.programmer.pick.data.local.database.dao.BoxDao
 import ua.com.programmer.pick.data.local.database.dao.ClientDao
+import ua.com.programmer.pick.data.local.database.dao.CourierDao
 import ua.com.programmer.pick.data.local.database.dao.DebugJournalDao
 import ua.com.programmer.pick.data.local.database.dao.DocumentBoxDao
 import ua.com.programmer.pick.data.local.database.dao.DocumentDao
@@ -54,7 +55,8 @@ object DatabaseModule {
                 AppDatabase.MIGRATION_19_20,
                 AppDatabase.MIGRATION_20_21,
                 AppDatabase.MIGRATION_21_22,
-                AppDatabase.MIGRATION_22_23
+                AppDatabase.MIGRATION_22_23,
+                AppDatabase.MIGRATION_23_24
             )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
@@ -112,4 +114,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDebugJournalDao(database: AppDatabase): DebugJournalDao = database.debugJournalDao()
+
+    @Provides
+    @Singleton
+    fun provideCourierDao(database: AppDatabase): CourierDao = database.courierDao()
 }

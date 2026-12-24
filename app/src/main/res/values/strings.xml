@@ -273,20 +273,45 @@
     <string name="complete_pack_message">Complete packing with %1$d parcels and %2$d packages?</string>
 
     <!-- Courier -->
-    <string name="courier_pickup">Pickup</string>
-    <string name="courier_delivery">Delivery</string>
-    <string name="scan_to_pickup">Scan box to confirm pickup</string>
-    <string name="scan_to_deliver">Scan box to confirm delivery</string>
-    <string name="pickup_progress_fmt">Picked up %1$d of %2$d boxes</string>
-    <string name="delivery_progress_fmt">Delivered %1$d of %2$d boxes</string>
-    <string name="box_picked_up">Box picked up</string>
-    <string name="box_delivered">Box delivered</string>
-    <string name="all_boxes_picked_up">All boxes picked up</string>
-    <string name="all_boxes_delivered">All boxes delivered</string>
-    <string name="pickup_confirm_error">Pickup confirmation failed</string>
-    <string name="delivery_confirm_error">Delivery confirmation failed</string>
-    <string name="no_boxes_for_pickup">No boxes available for pickup</string>
-    <string name="no_boxes_for_delivery">No boxes available for delivery</string>
+    <string name="courier_pickup">Parcel pickup</string>
+    <string name="courier_home_card">Scan waybills, registries, hand-over</string>
+    <string name="courier_tab_current">Current</string>
+    <string name="courier_tab_closed_fmt">Closed (%1$d)</string>
+    <string name="courier_scan_camera_cd">Scan with the camera</string>
+    <string name="courier_empty_title">Scan a waybill</string>
+    <string name="courier_empty_message">The registry opens with the first Nova Poshta waybill you scan.</string>
+    <string name="courier_no_closed">No closed registries waiting for hand-over</string>
+    <string name="courier_registry_fmt">Registry %1$s</string>
+    <string name="courier_totals_fmt">Parcels: %1$d · places: %2$d · %3$s kg</string>
+    <string name="courier_parcel_size_fmt">Places: %1$d · %2$s kg</string>
+    <string name="courier_pending_count_fmt">Waiting to be sent: %1$d</string>
+    <string name="courier_waiting">waiting to be sent</string>
+    <string name="courier_added_fmt">Added: %1$s</string>
+    <string name="courier_already_fmt">Already in the registry: %1$s</string>
+    <string name="courier_already_scanned_fmt">Already scanned: %1$s</string>
+    <string name="courier_saved_offline_fmt">No connection. Saved, will be sent later: %1$s</string>
+    <string name="courier_undo_title">Cancel the scan</string>
+    <string name="courier_undo_message_fmt">Remove %1$s (document %2$s) from the registry?</string>
+    <string name="courier_undo_confirm">Remove</string>
+    <string name="courier_undone_fmt">Removed from the registry: %1$s</string>
+    <string name="courier_close">Close registry</string>
+    <string name="courier_close_title">Close the registry?</string>
+    <string name="courier_close_message_fmt">Registry %1$s, parcels: %2$d. No more parcels can be added after closing.</string>
+    <string name="courier_closed_fmt">Registry %1$s is closed</string>
+    <string name="courier_close_offline">Closing needs a connection</string>
+    <string name="courier_close_unsent">The registry cannot be closed while scans are waiting to be sent</string>
+    <string name="courier_hand_over">Hand over at the branch</string>
+    <string name="courier_hand_over_title">Hand over the registry?</string>
+    <string name="courier_hand_over_message_fmt">Registry %1$s, parcels: %2$d. All its parcels will be marked as handed over to the branch.</string>
+    <string name="courier_handover_waiting">Hand-over is waiting to be sent</string>
+    <string name="courier_handed_over_fmt">Registry %1$s is handed over</string>
+    <string name="courier_handed_over_skipped_fmt">Registry %1$s is handed over, some parcels were skipped</string>
+    <string name="courier_skipped">Skipped: released at the warehouse</string>
+    <string name="courier_skipped_title_fmt">Skipped, not handed over: %1$d</string>
+    <string name="courier_open_pdf">Open registry PDF</string>
+    <string name="courier_pdf_error">Could not save the PDF</string>
+    <string name="courier_pdf_no_viewer">No app on the device can open a PDF</string>
+    <string name="courier_unreachable">No connection to the server. Try again.</string>
 
 
     <!-- Guided WMS tasks. Everything the worker reads inside a step comes from

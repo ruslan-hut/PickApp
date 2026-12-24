@@ -187,7 +187,7 @@ class UserRepositoryImpl @Inject constructor(
                 val currentTenantId = appPreferences.getTenantIdSync()
                 if (currentTenantId != null && currentTenantId != newTenantId) {
                     AppLog.w(TAG, "Tenant changed from $currentTenantId to $newTenantId, clearing local data")
-                    appDatabase.clearAllTables()
+                    clearLocalData()
                 }
                 appPreferences.setTenantId(newTenantId)
             }
@@ -352,8 +352,18 @@ class UserRepositoryImpl @Inject constructor(
         // Clear local session and credentials
         appPreferences.clearSession()
         // Clear all local data
-        appDatabase.clearAllTables()
+        clearLocalData()
         // transport will be disconnected by SyncOrchestrator when user logs out
+    }
+
+    /**
+     * Everything but the courier's unsent scans and hand-overs: the server does
+     * not know about them yet. They go out when that courier signs in again.
+     */
+    private suspend fun clearLocalData() {
+        val unsent = appDatabase.courierDao().getAllPending()
+        appDatabase.clearAllTables()
+        if (unsent.isNotEmpty()) appDatabase.courierDao().insertOperations(unsent)
     }
 
     override suspend fun getUserById(id: String): User? = withContext(ioDispatcher) {

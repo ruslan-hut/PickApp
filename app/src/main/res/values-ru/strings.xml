@@ -253,20 +253,45 @@
     <string name="complete_pack_message">Завершить упаковку: %1$d посылок и %2$d упаковок?</string>
 
     <!-- Courier -->
-    <string name="courier_pickup">Забор</string>
-    <string name="courier_delivery">Доставка</string>
-    <string name="scan_to_pickup">Сканируйте коробку для подтверждения забора</string>
-    <string name="scan_to_deliver">Сканируйте коробку для подтверждения доставки</string>
-    <string name="pickup_progress_fmt">Забрано %1$d из %2$d коробок</string>
-    <string name="delivery_progress_fmt">Доставлено %1$d из %2$d коробок</string>
-    <string name="box_picked_up">Коробка забрана</string>
-    <string name="box_delivered">Коробка доставлена</string>
-    <string name="all_boxes_picked_up">Все коробки забраны</string>
-    <string name="all_boxes_delivered">Все коробки доставлены</string>
-    <string name="pickup_confirm_error">Ошибка подтверждения забора</string>
-    <string name="delivery_confirm_error">Ошибка подтверждения доставки</string>
-    <string name="no_boxes_for_pickup">Нет коробок для забора</string>
-    <string name="no_boxes_for_delivery">Нет коробок для доставки</string>
+    <string name="courier_pickup">Забор посылок</string>
+    <string name="courier_home_card">Сканирование ТТН, реестры, сдача</string>
+    <string name="courier_tab_current">Текущий</string>
+    <string name="courier_tab_closed_fmt">Закрытые (%1$d)</string>
+    <string name="courier_scan_camera_cd">Сканировать камерой</string>
+    <string name="courier_empty_title">Отсканируйте ТТН</string>
+    <string name="courier_empty_message">Реестр откроется с первой отсканированной ТТН Новой почты.</string>
+    <string name="courier_no_closed">Нет закрытых реестров, ожидающих сдачи</string>
+    <string name="courier_registry_fmt">Реестр %1$s</string>
+    <string name="courier_totals_fmt">Посылок: %1$d · мест: %2$d · %3$s кг</string>
+    <string name="courier_parcel_size_fmt">Мест: %1$d · %2$s кг</string>
+    <string name="courier_pending_count_fmt">Ожидает отправки: %1$d</string>
+    <string name="courier_waiting">ожидает отправки</string>
+    <string name="courier_added_fmt">Добавлено: %1$s</string>
+    <string name="courier_already_fmt">Уже в реестре: %1$s</string>
+    <string name="courier_already_scanned_fmt">Уже отсканировано: %1$s</string>
+    <string name="courier_saved_offline_fmt">Нет связи. Сохранено, будет отправлено позже: %1$s</string>
+    <string name="courier_undo_title">Отменить скан</string>
+    <string name="courier_undo_message_fmt">Убрать %1$s (документ %2$s) из реестра?</string>
+    <string name="courier_undo_confirm">Убрать</string>
+    <string name="courier_undone_fmt">Убрано из реестра: %1$s</string>
+    <string name="courier_close">Закрыть реестр</string>
+    <string name="courier_close_title">Закрыть реестр?</string>
+    <string name="courier_close_message_fmt">Реестр %1$s, посылок: %2$d. После закрытия добавить посылки нельзя.</string>
+    <string name="courier_closed_fmt">Реестр %1$s закрыт</string>
+    <string name="courier_close_offline">Закрыть реестр можно только при наличии связи</string>
+    <string name="courier_close_unsent">Реестр нельзя закрыть, пока есть неотправленные сканы</string>
+    <string name="courier_hand_over">Сдать в отделение</string>
+    <string name="courier_hand_over_title">Сдать реестр?</string>
+    <string name="courier_hand_over_message_fmt">Реестр %1$s, посылок: %2$d. Все его посылки будут отмечены как сданные в отделение.</string>
+    <string name="courier_handover_waiting">Сдача ожидает отправки</string>
+    <string name="courier_handed_over_fmt">Реестр %1$s сдан</string>
+    <string name="courier_handed_over_skipped_fmt">Реестр %1$s сдан, часть посылок пропущена</string>
+    <string name="courier_skipped">Пропущено: снято на складе</string>
+    <string name="courier_skipped_title_fmt">Пропущено, не сдано: %1$d</string>
+    <string name="courier_open_pdf">Открыть PDF реестра</string>
+    <string name="courier_pdf_error">Не удалось сохранить PDF</string>
+    <string name="courier_pdf_no_viewer">На устройстве нет программы для просмотра PDF</string>
+    <string name="courier_unreachable">Нет связи с сервером. Попробуйте ещё раз.</string>
 
 
     <!-- Управляемые задачи WMS. Все тексты внутри шага приходят с сервера на

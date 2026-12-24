@@ -77,16 +77,13 @@ enum class OperationType {
     BOX_ADD,
     BOX_REMOVE,
     BOX_LOOKUP,
-    BOX_PICKUP_CONFIRM,
-    BOX_DELIVERY_CONFIRM,
     SYNC_REQUEST,
     PRODUCT_LOOKUP
 }
 
 enum class EntityType {
     DOCUMENT,
-    DOCUMENT_LINE,
-    DOCUMENT_BOX
+    DOCUMENT_LINE
 }
 
 enum class OperationStatus {

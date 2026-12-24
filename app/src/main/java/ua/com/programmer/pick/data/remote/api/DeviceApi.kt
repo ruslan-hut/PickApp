@@ -1,5 +1,6 @@
 package ua.com.programmer.pick.data.remote.api
 
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -124,12 +125,6 @@ interface DeviceApi {
         @Path("boxNumber") boxNumber: Int,
     ): Response<ApiEnvelope<DeviceDto.BoxRemoveResult>>
 
-    @POST("device/boxes/pickup")
-    suspend fun boxPickup(@Body request: DeviceDto.BoxConfirmRequest): Response<ApiEnvelope<DeviceDto.BoxConfirmResult>>
-
-    @POST("device/boxes/delivery")
-    suspend fun boxDelivery(@Body request: DeviceDto.BoxConfirmRequest): Response<ApiEnvelope<DeviceDto.BoxConfirmResult>>
-
     // --- Lookups / signed URLs ---
 
     @GET("device/products/lookup")
@@ -203,6 +198,33 @@ interface DeviceApi {
 
     @POST("device/shift/end")
     suspend fun shiftEnd(@Body request: DeviceDto.ShiftMarkRequest): Response<ApiEnvelope<DeviceDto.ShiftMarkResponse>>
+
+    // --- Courier pickup ---
+
+    @POST("device/courier/scan")
+    suspend fun courierScan(@Body request: DeviceDto.CourierScanRequest): Response<ApiEnvelope<DeviceDto.CourierScanResult>>
+
+    @GET("device/courier/pickup")
+    suspend fun courierPickup(): Response<ApiEnvelope<DeviceDto.CourierCurrentResult>>
+
+    @DELETE("device/courier/pickup/items/{documentId}")
+    suspend fun courierUndo(@Path("documentId") documentId: String): Response<ApiEnvelope<DeviceDto.CourierPickup>>
+
+    @GET("device/courier/pickups")
+    suspend fun courierPickups(@Query("status") status: String): Response<ApiEnvelope<DeviceDto.CourierPickupsResult>>
+
+    @POST("device/courier/pickups/{id}/close")
+    suspend fun courierClose(@Path("id") pickupId: String): Response<ApiEnvelope<DeviceDto.CourierPickup>>
+
+    @POST("device/courier/pickups/{id}/handover")
+    suspend fun courierHandover(
+        @Path("id") pickupId: String,
+        @Body request: DeviceDto.CourierHandoverRequest,
+    ): Response<ApiEnvelope<DeviceDto.CourierHandoverResult>>
+
+    /** The one non-envelope answer: raw PDF bytes. */
+    @GET("device/courier/pickups/{id}/registry.pdf")
+    suspend fun courierRegistryPdf(@Path("id") pickupId: String): Response<ResponseBody>
 
     // --- Diagnostics ---
 

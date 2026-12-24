@@ -26,9 +26,6 @@ interface DocumentDao {
     @Query("SELECT * FROM documents WHERE type = :type ORDER BY date DESC")
     fun getDocumentsByType(type: String): Flow<List<DocumentEntity>>
 
-    @Query("SELECT * FROM documents WHERE state = :state ORDER BY date DESC")
-    fun getDocumentsByState(state: String): Flow<List<DocumentEntity>>
-
     @Query("SELECT * FROM documents WHERE type = :type AND state = :state ORDER BY date DESC")
     fun getDocumentsByTypeAndState(type: String, state: String): Flow<List<DocumentEntity>>
 

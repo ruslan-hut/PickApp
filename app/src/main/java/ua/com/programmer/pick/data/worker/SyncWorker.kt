@@ -9,6 +9,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import ua.com.programmer.pick.core.util.Result
 import ua.com.programmer.pick.data.sync.SyncOrchestrator
+import ua.com.programmer.pick.domain.repository.CourierRepository
 
 /**
  * Background worker for periodic synchronization.
@@ -18,7 +19,8 @@ import ua.com.programmer.pick.data.sync.SyncOrchestrator
 class SyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    private val syncOrchestrator: SyncOrchestrator
+    private val syncOrchestrator: SyncOrchestrator,
+    private val courierRepository: CourierRepository
 ) : CoroutineWorker(context, workerParams) {
 
     companion object {
@@ -29,6 +31,10 @@ class SyncWorker @AssistedInject constructor(
         AppLog.d(TAG, "Starting sync work, attempt: $runAttemptCount")
 
         return try {
+            // The courier queue needs only the stored token, so it goes out even
+            // when the process was started for this job and nobody signed in yet.
+            courierRepository.sendPending()
+
             // First process any pending offline operations via transport
             try {
                 syncOrchestrator.processPendingOperations()

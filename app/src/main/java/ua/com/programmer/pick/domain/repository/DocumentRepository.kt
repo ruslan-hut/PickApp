@@ -13,8 +13,6 @@ interface DocumentRepository {
 
     fun getDocumentsByType(type: String): Flow<List<Document>>
 
-    fun getDocumentsByState(state: DocumentState): Flow<List<Document>>
-
     fun getDocumentsByTypeAndState(type: String, state: DocumentState): Flow<List<Document>>
 
     fun getDocumentsByAssignedUser(userId: String): Flow<List<Document>>

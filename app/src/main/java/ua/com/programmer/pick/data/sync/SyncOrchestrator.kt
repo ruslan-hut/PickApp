@@ -442,11 +442,12 @@ class SyncOrchestrator @Inject constructor(
                             authenticatedUserRole = authState.role
                         )
 
-                        // Save available document types from server
-                        authState.availableDocumentTypes?.let { types ->
-                            val json = gson.toJson(types)
-                            appPreferences.setAvailableDocumentTypes(json)
-                        }
+                        // Save available document types from server. It omits an
+                        // empty list (a courier has none): the previous worker's
+                        // types must not stay on the Home screen.
+                        appPreferences.setAvailableDocumentTypes(
+                            gson.toJson(authState.availableDocumentTypes.orEmpty())
+                        )
 
                         // Re-populate the in-memory `heldStageLocks` set from
                         // the server's authoritative view (USER_LOGIN_RESULT

@@ -280,18 +280,6 @@ class RestTransport @Inject constructor(
                 },
             )
 
-            is SyncMessage.BoxPickupConfirm ->
-                client.boxPickup(message.barcode, message.offlineSeq.toLong(), message.clientTs).fold(
-                    { SyncMessage.BoxPickupConfirmResult(newId(), now(), it.success, it.barcode, it.wasNoop) },
-                    { SyncMessage.BoxPickupConfirmResult(newId(), now(), false, message.barcode, false) },
-                )
-
-            is SyncMessage.BoxDeliveryConfirm ->
-                client.boxDelivery(message.barcode, message.offlineSeq.toLong(), message.clientTs).fold(
-                    { SyncMessage.BoxDeliveryConfirmResult(newId(), now(), it.success, it.barcode, it.wasNoop) },
-                    { SyncMessage.BoxDeliveryConfirmResult(newId(), now(), false, message.barcode, false) },
-                )
-
             is SyncMessage.ErrorReport -> {
                 client.errorReport(
                     DeviceDto.ErrorReportRequest(message.errorType, message.message, message.stackTrace, message.metadata),

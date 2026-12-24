@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -51,8 +52,9 @@ class DocumentsViewModel @Inject constructor(
 
     /**
      * Fires when there is no usable selected type — none picked yet, or one the
-     * worker is no longer assigned. The list only ever works within one type, so
-     * the screen sends the worker back to pick it.
+     * worker is no longer assigned — and the screen sends the worker back to
+     * pick it. A worker without types (a courier) has nothing to pick: their
+     * list shows whatever the server returns.
      */
     val selectDocumentType: Flow<Unit> = _selectDocumentType.receiveAsFlow()
 
@@ -75,7 +77,7 @@ class DocumentsViewModel @Inject constructor(
             .onEach { (code, configs) ->
                 _uiState.update { it.copy(selectedDocumentType = code, documentTypeConfigs = configs) }
                 // A guided type starts a task, never a list.
-                val noUsableType = code == null || configs[code]?.isGuided != false
+                val noUsableType = configs.isNotEmpty() && (code == null || configs[code]?.isGuided != false)
                 if (noUsableType) {
                     AppLog.i("DocumentsViewModel", "DOC_TRACE no usable type=$code known=${configs.keys}, back to type selection")
                     _selectDocumentType.trySend(Unit)
@@ -91,9 +93,16 @@ class DocumentsViewModel @Inject constructor(
             try {
                 // Only the selected type: a cached document of another type
                 // waits until its type is picked again.
-                appPreferences.selectedDocumentType
-                    .flatMapLatest { code ->
-                        if (code == null) flowOf(emptyList()) else documentRepository.getDocumentsByType(code)
+                combine(appPreferences.selectedDocumentType, documentTypeConfigProvider.configs) { code, configs ->
+                    code to configs.isEmpty()
+                }
+                    .distinctUntilChanged()
+                    .flatMapLatest { (code, noTypes) ->
+                        when {
+                            noTypes -> documentRepository.getAllDocuments()
+                            code == null -> flowOf(emptyList())
+                            else -> documentRepository.getDocumentsByType(code)
+                        }
                     }
                     .collectLatest { docs ->
                         _uiState.update { it.copy(documents = docs, isLoading = false) }
@@ -110,7 +119,7 @@ class DocumentsViewModel @Inject constructor(
 
             val documentType = appPreferences.selectedDocumentType.first()
             AppLog.i("DocumentsViewModel", "DOC_TRACE onRefresh selectedType=$documentType docsInUi=${_uiState.value.documents.size}")
-            if (documentType != null) {
+            if (documentType != null || documentTypeConfigProvider.configs.first().isEmpty()) {
                 syncOrchestrator.requestDocumentListRefresh(documentType)
             }
 

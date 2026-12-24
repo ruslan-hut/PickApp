@@ -21,9 +21,14 @@ import javax.inject.Singleton
 /**
  * Thrown for a non-2xx response or an error envelope. [code] carries the
  * backend error code so callers can branch on the document write-path codes
- * (LOCK_LOST / WRONG_STATE) that drive lock-loss recovery.
+ * (LOCK_LOST / WRONG_STATE) that drive lock-loss recovery. [httpStatus] is null
+ * when the answer was not an HTTP error.
  */
-class DeviceApiException(val code: String?, message: String) : Exception(message)
+class DeviceApiException(
+    val code: String?,
+    message: String,
+    val httpStatus: Int? = null,
+) : Exception(message)
 
 /**
  * Coroutine wrapper over [DeviceApi]: unwraps the [ApiEnvelope] to a [Result],
@@ -164,12 +169,6 @@ class DeviceRestClient @Inject constructor(
     suspend fun boxRemove(documentId: String, boxNumber: Int): Result<DeviceDto.BoxRemoveResult> =
         envelopeCall { deviceApi.boxRemove(documentId, boxNumber) }
 
-    suspend fun boxPickup(barcode: String, offlineSeq: Long, clientTs: Long): Result<DeviceDto.BoxConfirmResult> =
-        envelopeCall { deviceApi.boxPickup(DeviceDto.BoxConfirmRequest(barcode, offlineSeq, clientTs)) }
-
-    suspend fun boxDelivery(barcode: String, offlineSeq: Long, clientTs: Long): Result<DeviceDto.BoxConfirmResult> =
-        envelopeCall { deviceApi.boxDelivery(DeviceDto.BoxConfirmRequest(barcode, offlineSeq, clientTs)) }
-
     // --- Lookups / signed URLs ---
 
     suspend fun productLookup(barcode: String): Result<DeviceDto.ProductLookupResult> =
@@ -230,6 +229,39 @@ class DeviceRestClient @Inject constructor(
     suspend fun shiftEnd(request: DeviceDto.ShiftMarkRequest): Result<DeviceDto.ShiftMarkResponse> =
         envelopeCall { deviceApi.shiftEnd(request) }
 
+    // --- Courier pickup ---
+
+    suspend fun courierScan(trackingNumber: String, clientTs: Long): Result<DeviceDto.CourierScanResult> =
+        envelopeCall { deviceApi.courierScan(DeviceDto.CourierScanRequest(trackingNumber, clientTs)) }
+
+    suspend fun courierPickup(): Result<DeviceDto.CourierCurrentResult> =
+        envelopeCall { deviceApi.courierPickup() }
+
+    suspend fun courierUndo(documentId: String): Result<DeviceDto.CourierPickup> =
+        envelopeCall { deviceApi.courierUndo(documentId) }
+
+    suspend fun courierPickups(status: String): Result<DeviceDto.CourierPickupsResult> =
+        envelopeCall { deviceApi.courierPickups(status) }
+
+    suspend fun courierClose(pickupId: String): Result<DeviceDto.CourierPickup> =
+        envelopeCall { deviceApi.courierClose(pickupId) }
+
+    suspend fun courierHandover(pickupId: String, clientTs: Long): Result<DeviceDto.CourierHandoverResult> =
+        envelopeCall { deviceApi.courierHandover(pickupId, DeviceDto.CourierHandoverRequest(clientTs)) }
+
+    suspend fun courierRegistryPdf(pickupId: String): Result<ByteArray> = try {
+        val response = refreshingCall { deviceApi.courierRegistryPdf(pickupId) }
+        val body = response.body()
+        when {
+            !response.isSuccessful -> httpFailure(response, reportUnlinked = true)
+            body == null -> Result.failure(DeviceApiException(null, "empty response body"))
+            else -> Result.success(body.use { it.bytes() })
+        }
+    } catch (e: Exception) {
+        AppLog.e(TAG, "registry pdf failed: ${e.message}", e)
+        Result.failure(e)
+    }
+
     // --- Diagnostics ---
 
     /** Fire-and-forget; the backend replies 204. */
@@ -246,11 +278,6 @@ class DeviceRestClient @Inject constructor(
 
     // --- Internal ---
 
-    /**
-     * Executes [block], refreshing the token once on a 401 (when [allowRefresh])
-     * and retrying, then unwraps the envelope: `status=ok` with non-null data →
-     * success; an HTTP error or error envelope → failure carrying the code.
-     */
     private fun reportIfUnlinked(code: String) {
         if (code in DeviceNotLinkedException.CODES) sessionGuard.reportUnlinked(code)
     }
@@ -270,26 +297,38 @@ class DeviceRestClient @Inject constructor(
         }
     }
 
+    /** Executes [block], refreshing the token once on a 401 and retrying. */
+    private suspend fun <R> refreshingCall(block: suspend () -> Response<R>): Response<R> {
+        val response = block()
+        if (response.code() != HTTP_UNAUTHORIZED) return response
+        val refreshed = refresh()
+        if (refreshed.isSuccess) return block()
+        onRefreshRefused(refreshed.exceptionOrNull())
+        return response
+    }
+
+    private fun <T> httpFailure(response: Response<*>, reportUnlinked: Boolean): Result<T> {
+        val err = parseError(response)
+        // Only calls of a live session report: login and the linking
+        // endpoints answer these codes by design and route on them.
+        if (reportUnlinked) err?.code?.let(::reportIfUnlinked)
+        return Result.failure(
+            DeviceApiException(err?.code, err?.message ?: "HTTP ${response.code()}", response.code())
+        )
+    }
+
+    /**
+     * Unwraps the envelope of [block]'s answer: `status=ok` with non-null data →
+     * success; an HTTP error or error envelope → failure carrying the code.
+     * With [allowRefresh] an expired token is renewed once first.
+     */
     private suspend fun <T> envelopeCall(
         allowRefresh: Boolean = true,
         block: suspend () -> Response<ApiEnvelope<T>>,
     ): Result<T> = try {
-        var response = block()
-        if (response.code() == HTTP_UNAUTHORIZED && allowRefresh) {
-            val refreshed = refresh()
-            if (refreshed.isSuccess) {
-                response = block()
-            } else {
-                onRefreshRefused(refreshed.exceptionOrNull())
-            }
-        }
-
+        val response = if (allowRefresh) refreshingCall(block) else block()
         if (!response.isSuccessful) {
-            val err = parseError(response)
-            // Only calls of a live session report: login and the linking
-            // endpoints answer these codes by design and route on them.
-            if (allowRefresh) err?.code?.let(::reportIfUnlinked)
-            Result.failure(DeviceApiException(err?.code, err?.message ?: "HTTP ${response.code()}"))
+            httpFailure(response, reportUnlinked = allowRefresh)
         } else {
             val body = response.body()
             when {

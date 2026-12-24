@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Exposes cacheDir/log_export for sharing exported log bundles via Intent.ACTION_SEND. -->
     <cache-path name="log_export" path="log_export/" />
+    <!-- Courier registry PDF, opened in the system viewer. -->
+    <cache-path name="courier_pdf" path="courier_pdf/" />
 </paths>

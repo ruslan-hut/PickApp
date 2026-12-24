@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ua.com.programmer.pick.data.repository.BoxRepositoryImpl
 import ua.com.programmer.pick.data.repository.ClientRepositoryImpl
+import ua.com.programmer.pick.data.repository.CourierRepositoryImpl
 import ua.com.programmer.pick.data.repository.DeviceLinkRepositoryImpl
 import ua.com.programmer.pick.data.repository.LabelPrintRepositoryImpl
 import ua.com.programmer.pick.data.repository.ParkingRepositoryImpl
@@ -18,6 +19,7 @@ import ua.com.programmer.pick.data.repository.UserRepositoryImpl
 import ua.com.programmer.pick.data.repository.WarehouseRepositoryImpl
 import ua.com.programmer.pick.domain.repository.BoxRepository
 import ua.com.programmer.pick.domain.repository.ClientRepository
+import ua.com.programmer.pick.domain.repository.CourierRepository
 import ua.com.programmer.pick.domain.repository.DeviceLinkRepository
 import ua.com.programmer.pick.domain.repository.LabelPrintRepository
 import ua.com.programmer.pick.domain.repository.ParkingRepository
@@ -105,4 +107,10 @@ abstract class RepositoryModule {
     abstract fun bindShiftRepository(
         shiftRepositoryImpl: ShiftRepositoryImpl
     ): ShiftRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCourierRepository(
+        impl: CourierRepositoryImpl
+    ): CourierRepository
 }

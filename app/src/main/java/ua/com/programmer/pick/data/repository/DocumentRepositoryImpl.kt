@@ -40,10 +40,6 @@ class DocumentRepositoryImpl @Inject constructor(
         return documentDao.getDocumentsByType(type).map { it.toDomainList() }
     }
 
-    override fun getDocumentsByState(state: DocumentState): Flow<List<Document>> {
-        return documentDao.getDocumentsByState(state.name).map { it.toDomainList() }
-    }
-
     override fun getDocumentsByTypeAndState(type: String, state: DocumentState): Flow<List<Document>> {
         return documentDao.getDocumentsByTypeAndState(type, state.name).map { it.toDomainList() }
     }

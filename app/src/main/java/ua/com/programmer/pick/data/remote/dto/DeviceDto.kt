@@ -258,19 +258,6 @@ object DeviceDto {
         @SerializedName("error") val error: String? = null,
     )
 
-    data class BoxConfirmRequest(
-        @SerializedName("barcode") val barcode: String,
-        @SerializedName("offline_seq") val offlineSeq: Long,
-        @SerializedName("client_ts") val clientTs: Long,
-    )
-
-    data class BoxConfirmResult(
-        @SerializedName("success") val success: Boolean,
-        @SerializedName("barcode") val barcode: String,
-        @SerializedName("was_noop") val wasNoop: Boolean = false,
-        @SerializedName("error") val error: String? = null,
-    )
-
     data class BoxLookupResult(
         @SerializedName("success") val success: Boolean,
         @SerializedName("box") val box: JsonElement? = null,
@@ -516,6 +503,63 @@ object DeviceDto {
         @SerializedName("document_id") val documentId: String? = null,
         @SerializedName("step_title") val stepTitle: String? = null,
         @SerializedName("started_at") val startedAt: Long = 0,
+    )
+
+    // --- Courier pickup (docs/device-api.md "Courier pickup") ---
+
+    data class CourierScanRequest(
+        @SerializedName("tracking_number") val trackingNumber: String,
+        @SerializedName("client_ts") val clientTs: Long,
+    )
+
+    data class CourierHandoverRequest(
+        @SerializedName("client_ts") val clientTs: Long,
+    )
+
+    data class CourierPickupItem(
+        @SerializedName("document_id") val documentId: String = "",
+        @SerializedName("document_number") val documentNumber: String = "",
+        @SerializedName("tracking_number") val trackingNumber: String = "",
+        @SerializedName("client_name") val clientName: String? = null,
+        @SerializedName("seats") val seats: Int = 0,
+        @SerializedName("weight_kg") val weightKg: Double = 0.0,
+        /** ACTIVE | UNDONE | HANDED_OVER | SKIPPED. */
+        @SerializedName("status") val status: String = "",
+        @SerializedName("scanned_at") val scannedAt: Long = 0,
+    )
+
+    data class CourierPickup(
+        @SerializedName("id") val id: String = "",
+        @SerializedName("number") val number: String = "",
+        /** OPEN | CLOSED | HANDED_OVER. */
+        @SerializedName("status") val status: String = "",
+        @SerializedName("opened_at") val openedAt: Long = 0,
+        @SerializedName("closed_at") val closedAt: Long? = null,
+        @SerializedName("handed_over_at") val handedOverAt: Long? = null,
+        @SerializedName("shipments") val shipments: Int = 0,
+        @SerializedName("seats") val seats: Int = 0,
+        @SerializedName("weight_kg") val weightKg: Double = 0.0,
+        @SerializedName("items") val items: List<CourierPickupItem>? = null,
+    )
+
+    data class CourierScanResult(
+        /** added | already_in_pickup. */
+        @SerializedName("result") val result: String = "",
+        @SerializedName("item") val item: CourierPickupItem = CourierPickupItem(),
+        @SerializedName("pickup") val pickup: CourierPickup = CourierPickup(),
+    )
+
+    data class CourierCurrentResult(
+        @SerializedName("pickup") val pickup: CourierPickup? = null,
+    )
+
+    data class CourierPickupsResult(
+        @SerializedName("pickups") val pickups: List<CourierPickup>? = null,
+    )
+
+    data class CourierHandoverResult(
+        @SerializedName("pickup") val pickup: CourierPickup = CourierPickup(),
+        @SerializedName("skipped") val skipped: List<CourierPickupItem>? = null,
     )
 
     // --- Diagnostics ---

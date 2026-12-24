@@ -5,6 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ua.com.programmer.pick.data.local.database.dao.ClientDao
+import ua.com.programmer.pick.data.local.database.dao.CourierDao
 import ua.com.programmer.pick.data.local.database.dao.DebugJournalDao
 import ua.com.programmer.pick.data.local.database.dao.DocumentDao
 import ua.com.programmer.pick.data.local.database.dao.DocumentLineBarcodeDao
@@ -19,6 +20,8 @@ import ua.com.programmer.pick.data.local.database.dao.DocumentBoxDao
 import ua.com.programmer.pick.data.local.database.dao.WarehouseDao
 import ua.com.programmer.pick.data.local.database.entity.BoxEntity
 import ua.com.programmer.pick.data.local.database.entity.ClientEntity
+import ua.com.programmer.pick.data.local.database.entity.CourierOperationEntity
+import ua.com.programmer.pick.data.local.database.entity.CourierPickupEntity
 import ua.com.programmer.pick.data.local.database.entity.DebugJournalEntity
 import ua.com.programmer.pick.data.local.database.entity.DocumentEntity
 import ua.com.programmer.pick.data.local.database.entity.DocumentBoxEntity
@@ -49,9 +52,11 @@ import ua.com.programmer.pick.data.local.database.entity.WarehouseLocationEntity
         OutgoingOperationEntity::class,
         BoxEntity::class,
         DocumentBoxEntity::class,
-        DebugJournalEntity::class
+        DebugJournalEntity::class,
+        CourierOperationEntity::class,
+        CourierPickupEntity::class
     ],
-    version = 23, // Version 23: waybill_foreign (waybill from another carrier account)
+    version = 24, // Version 24: courier pickup queue and registry cache
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -69,6 +74,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun boxDao(): BoxDao
     abstract fun documentBoxDao(): DocumentBoxDao
     abstract fun debugJournalDao(): DebugJournalDao
+    abstract fun courierDao(): CourierDao
 
     companion object {
         const val DATABASE_NAME = "pick_database"
@@ -342,6 +348,38 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_22_23 = object : Migration(22, 23) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE documents ADD COLUMN waybill_foreign INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        // Courier pickup by waybill: the operation queue and the registry cache.
+        // Box confirmations of the retired courier screen could never be sent.
+        val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS courier_operations (
+                        seq INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        user_id TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        target TEXT NOT NULL,
+                        client_ts INTEGER NOT NULL,
+                        status TEXT NOT NULL,
+                        error_message TEXT
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_courier_operations_user_id ON courier_operations (user_id)")
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS courier_pickups (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        user_id TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        payload TEXT NOT NULL
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_courier_pickups_user_id ON courier_pickups (user_id)")
+                db.execSQL(
+                    "DELETE FROM outgoing_operations " +
+                        "WHERE operation_type IN ('BOX_PICKUP_CONFIRM', 'BOX_DELIVERY_CONFIRM')"
+                )
             }
         }
 

@@ -80,9 +80,6 @@ class MessageParser @Inject constructor(
         private const val FIELD_BOX_ID = "box_id"
         private const val FIELD_BOX = "box"
         private const val FIELD_BOX_NUMBER = "box_number"
-        private const val FIELD_OFFLINE_SEQ = "offline_seq"
-        private const val FIELD_CLIENT_TS = "client_ts"
-        private const val FIELD_WAS_NOOP = "was_noop"
         private const val FIELD_STAGE = "stage"
 
         // User login fields
@@ -143,8 +140,6 @@ class MessageParser @Inject constructor(
                 MessageType.BOX_ADD_RESULT.name -> parseBoxAddResult(id, timestamp, payload)
                 MessageType.BOX_REMOVE_RESULT.name -> parseBoxRemoveResult(id, timestamp, payload)
                 MessageType.BOX_LOOKUP_RESULT.name -> parseBoxLookupResult(id, timestamp, payload)
-                MessageType.BOX_PICKUP_CONFIRM_RESULT.name -> parseBoxPickupConfirmResult(id, timestamp, payload)
-                MessageType.BOX_DELIVERY_CONFIRM_RESULT.name -> parseBoxDeliveryConfirmResult(id, timestamp, payload)
                 MessageType.SERVER_ERROR.name -> parseServerError(id, timestamp, payload)
                 MessageType.PUSH.name -> parsePush(id, timestamp, payload)
                 MessageType.FORCE_RELEASE_REQUEST.name -> parseForceReleaseRequest(id, timestamp, payload)
@@ -284,18 +279,6 @@ class MessageParser @Inject constructor(
                 addProperty(FIELD_BARCODE, message.barcode)
             }
 
-            is SyncMessage.BoxPickupConfirm -> JsonObject().apply {
-                addProperty(FIELD_BARCODE, message.barcode)
-                addProperty(FIELD_OFFLINE_SEQ, message.offlineSeq)
-                addProperty(FIELD_CLIENT_TS, message.clientTs)
-            }
-
-            is SyncMessage.BoxDeliveryConfirm -> JsonObject().apply {
-                addProperty(FIELD_BARCODE, message.barcode)
-                addProperty(FIELD_OFFLINE_SEQ, message.offlineSeq)
-                addProperty(FIELD_CLIENT_TS, message.clientTs)
-            }
-
             is SyncMessage.DebugEventBatch -> JsonObject().apply {
                 addProperty(FIELD_TENANT_ID, message.tenantId)
                 addProperty(FIELD_DEVICE_ID, message.deviceId)
@@ -329,8 +312,6 @@ class MessageParser @Inject constructor(
             is SyncMessage.BoxAddResult,
             is SyncMessage.BoxRemoveResult,
             is SyncMessage.BoxLookupResult,
-            is SyncMessage.BoxPickupConfirmResult,
-            is SyncMessage.BoxDeliveryConfirmResult,
             is SyncMessage.ServerError,
             is SyncMessage.Push,
             is SyncMessage.ForceReleaseRequest,
@@ -578,16 +559,6 @@ class MessageParser @Inject constructor(
         )
     }
 
-    private fun parseBoxPickupConfirmResult(id: String, timestamp: String, payload: JsonObject?): SyncMessage.BoxPickupConfirmResult {
-        return SyncMessage.BoxPickupConfirmResult(
-            id = id,
-            timestamp = timestamp,
-            success = payload?.get(FIELD_SUCCESS)?.asBoolean ?: false,
-            barcode = payload?.get(FIELD_BARCODE)?.asString,
-            wasNoop = payload?.get(FIELD_WAS_NOOP)?.asBoolean ?: false
-        )
-    }
-
     private fun parseDebugEventBatchResult(id: String, timestamp: String, payload: JsonObject?): SyncMessage.DebugEventBatchResult {
         val acceptedIds = payload?.get(FIELD_ACCEPTED_IDS)?.asJsonArray?.map { it.asString } ?: emptyList()
         return SyncMessage.DebugEventBatchResult(
@@ -596,16 +567,6 @@ class MessageParser @Inject constructor(
             success = payload?.get(FIELD_SUCCESS)?.asBoolean ?: false,
             acceptedIds = acceptedIds,
             error = payload?.get(FIELD_ERROR)?.asString
-        )
-    }
-
-    private fun parseBoxDeliveryConfirmResult(id: String, timestamp: String, payload: JsonObject?): SyncMessage.BoxDeliveryConfirmResult {
-        return SyncMessage.BoxDeliveryConfirmResult(
-            id = id,
-            timestamp = timestamp,
-            success = payload?.get(FIELD_SUCCESS)?.asBoolean ?: false,
-            barcode = payload?.get(FIELD_BARCODE)?.asString,
-            wasNoop = payload?.get(FIELD_WAS_NOOP)?.asBoolean ?: false
         )
     }
 
