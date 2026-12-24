@@ -32,6 +32,10 @@ import ua.com.programmer.pick.domain.model.DocumentState
 import ua.com.programmer.pick.presentation.common.ClientLanguageChip
 import ua.com.programmer.pick.ui.theme.CardShape
 import ua.com.programmer.pick.ui.theme.ChipShape
+import androidx.compose.foundation.isSystemInDarkTheme
+import ua.com.programmer.pick.ui.theme.ParkedTextDark
+import ua.com.programmer.pick.ui.theme.ParkedTextLight
+import ua.com.programmer.pick.ui.theme.OnTertiaryLight
 
 @Composable
 fun DocumentListItem(
@@ -138,7 +142,7 @@ fun DocumentListItem(
                 Text(
                     text = stringResource(R.string.parked_reason, document.parkingReason),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF6D28D9),
+                    color = if (isSystemInDarkTheme()) ParkedTextDark else ParkedTextLight,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -206,7 +210,7 @@ fun DocumentListItem(
                     text = stringResource(R.string.actual, document.totalActual),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isComplete) {
-                        MaterialTheme.colorScheme.secondary
+                        MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
@@ -271,7 +275,7 @@ private fun DocumentStateBadge(
         DocumentState.REVIEW -> Triple(
             R.string.document_state_review,
             Color(0xFFF57F17),
-            white
+            OnTertiaryLight
         )
         DocumentState.PARKED -> Triple(
             R.string.document_state_parked,
@@ -281,7 +285,7 @@ private fun DocumentStateBadge(
         DocumentState.SENT -> Triple(
             R.string.document_state_sent,
             MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.secondary
+            MaterialTheme.colorScheme.onSecondaryContainer
         )
         DocumentState.ERROR -> Triple(
             R.string.document_state_error,

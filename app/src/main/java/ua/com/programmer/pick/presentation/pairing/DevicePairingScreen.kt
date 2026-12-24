@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +38,7 @@ import ua.com.programmer.pick.domain.model.DeviceLinkStatus
 import ua.com.programmer.pick.presentation.common.LoadingButton
 import ua.com.programmer.pick.presentation.common.PickAppBar
 import ua.com.programmer.pick.ui.theme.FiraMono
+import ua.com.programmer.pick.presentation.common.OrDivider
 
 /**
  * "Connect to company". Scanning the tenant's QR code is the main path — the
@@ -192,24 +192,6 @@ private fun PendingContent(uiState: DevicePairingUiState) {
     }
 }
 
-@Composable
-private fun OrDivider() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HorizontalDivider(modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.device_link_or),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        HorizontalDivider(modifier = Modifier.weight(1f))
-    }
-}
 
 @Composable
 private fun ConnectingContent() {

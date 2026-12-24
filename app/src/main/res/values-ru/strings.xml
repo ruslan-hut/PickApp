@@ -140,10 +140,7 @@
     <string name="document_state_error">Ошибка</string>
 
     <!-- Sync status -->
-    <string name="sync_idle">Ожидание</string>
     <string name="sync_syncing">Синхронизация</string>
-    <string name="sync_success">Синхронизировано</string>
-    <string name="sync_error">Ошибка</string>
 
     <!-- Navigation -->
     <string name="back_cd">Назад</string>
@@ -464,4 +461,17 @@
     <string name="shift_admin_code_hint">Если экран не работает, попросите у администратора одноразовый код.</string>
     <string name="shift_error_unreachable">Нет связи с сервером. Попробуйте ещё раз.</string>
     <string name="shift_end_collecting_fmt">Вы собираете документ %1$s. Завершить смену? Документ останется как есть.</string>
+
+    <!-- Debug journal -->
+    <string name="debug_journal">Журнал отладки</string>
+    <string name="debug_journal_description">События устройства, только для администратора</string>
+    <string name="debug_journal_flush">Отправить сейчас</string>
+    <string name="debug_journal_prune">Удалить старые события</string>
+    <string name="debug_journal_clear">Удалить всё</string>
+    <string name="debug_journal_admin_only">Только для администратора</string>
+    <string name="debug_journal_empty">Событий нет. Журнал для этого устройства включает поддержка.</string>
+    <string name="debug_journal_session">Вне документа</string>
+    <string name="debug_journal_task_fmt">Задание %1$s</string>
+    <string name="debug_journal_document_fmt">Документ %1$s</string>
+    <string name="debug_journal_events_fmt">Событий: %1$d</string>
 </resources>

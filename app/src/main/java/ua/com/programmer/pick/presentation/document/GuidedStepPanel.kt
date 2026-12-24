@@ -48,6 +48,7 @@ import ua.com.programmer.pick.presentation.task.TaskRetryBar
 import ua.com.programmer.pick.presentation.task.TaskUiState
 import ua.com.programmer.pick.presentation.common.DialogDismissButton
 import ua.com.programmer.pick.presentation.common.PickDialog
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 /**
  * The guided task's current step, docked under the document's own line list.
@@ -246,6 +247,7 @@ fun GuidedStepPanel(
 
             main.forEach { action ->
                 Button(
+                    shape = ButtonShape,
                     onClick = { onAction(action) },
                     enabled = state.canAct || state.isFinished,
                     modifier = Modifier
@@ -263,6 +265,7 @@ fun GuidedStepPanel(
 @Composable
 private fun CompactButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     OutlinedButton(
+        shape = ButtonShape,
         onClick = onClick,
         enabled = enabled,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),

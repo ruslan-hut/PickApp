@@ -29,7 +29,7 @@ val OnSecondaryContainerDark = Color(0xFFA7F5EC)
 
 // Tertiary - Amber (Warnings, pending items)
 val TertiaryLight = Color(0xFFFF8F00)
-val OnTertiaryLight = Color(0xFFFFFFFF)
+val OnTertiaryLight = Color(0xFF2A1700)
 val TertiaryContainerLight = Color(0xFFFFDDB5)
 val OnTertiaryContainerLight = Color(0xFF2A1700)
 
@@ -96,6 +96,12 @@ val WarningLight = Color(0xFFF57C00)
 val WarningDark = Color(0xFFFFB74D)
 val InfoLight = Color(0xFF1976D2)
 val InfoDark = Color(0xFF64B5F6)
+
+// Text colours with no role in the scheme
+val ParkedTextLight = Color(0xFF6D28D9)
+val ParkedTextDark = Color(0xFFD0BCFF)
+val WarningTextLight = Color(0xFF8A5100)
+val WarningTextDark = TertiaryDark
 
 // Surface containers: menus, scrolled app bars, default cards. Without them in
 // the scheme Material falls back to its own lavender.

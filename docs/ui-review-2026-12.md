@@ -25,6 +25,6 @@ Consistency pass over every screen and dialog. One stage — one commit.
 
 ## Stage 4. Look
 
-- [ ] 13. Pill and 12 dp buttons side by side
-- [ ] 14. Low contrast: parked text in the dark theme, "By cells" and "Review" badges, "Sent" badge, totals on coloured cards
-- [ ] 15. Debug journal in English with its own app bar; unused common components
+- [x] 13. Pill and 12 dp buttons side by side
+- [x] 14. Low contrast: parked text in the dark theme, "By cells" and "Review" badges, "Sent" badge, totals on coloured cards
+- [x] 15. Debug journal in English with its own app bar; unused common components

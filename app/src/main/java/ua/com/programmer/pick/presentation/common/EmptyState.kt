@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ua.com.programmer.pick.R
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 @Composable
 fun EmptyState(
@@ -63,7 +64,7 @@ fun EmptyState(
 
         if (actionLabel != null && onAction != null) {
             Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onAction) {
+            Button(onClick = onAction, shape = ButtonShape) {
                 Text(text = actionLabel)
             }
         }

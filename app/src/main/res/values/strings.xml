@@ -141,10 +141,7 @@
     <string name="document_state_error">Error</string>
 
     <!-- Sync status -->
-    <string name="sync_idle">Idle</string>
     <string name="sync_syncing">Syncing</string>
-    <string name="sync_success">Synced</string>
-    <string name="sync_error">Error</string>
 
     <!-- Navigation -->
     <string name="back_cd">Back</string>
@@ -464,4 +461,17 @@
     <string name="shift_admin_code_hint">If the screen is off, ask the administrator for a one-time code.</string>
     <string name="shift_error_unreachable">No connection to the server. Try again.</string>
     <string name="shift_end_collecting_fmt">You are collecting document %1$s. End the shift anyway? The document stays as it is.</string>
+
+    <!-- Debug journal -->
+    <string name="debug_journal">Debug journal</string>
+    <string name="debug_journal_description">Device event log, administrators only</string>
+    <string name="debug_journal_flush">Send now</string>
+    <string name="debug_journal_prune">Delete old events</string>
+    <string name="debug_journal_clear">Delete all</string>
+    <string name="debug_journal_admin_only">Administrators only</string>
+    <string name="debug_journal_empty">No events recorded. Support can switch the journal on for this device.</string>
+    <string name="debug_journal_session">Outside a document</string>
+    <string name="debug_journal_task_fmt">Task %1$s</string>
+    <string name="debug_journal_document_fmt">Document %1$s</string>
+    <string name="debug_journal_events_fmt">Events: %1$d</string>
 </resources>

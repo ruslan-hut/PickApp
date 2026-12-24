@@ -60,6 +60,7 @@ import ua.com.programmer.pick.ui.theme.CardShape
 import ua.com.programmer.pick.presentation.common.PickDialog
 import ua.com.programmer.pick.presentation.common.DialogConfirmButton
 import ua.com.programmer.pick.presentation.common.DialogDismissButton
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 /**
  * Sizes for the task screen. The layout is designed for a full-size terminal
@@ -321,6 +322,7 @@ fun TaskBottomBar(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { action ->
                         OutlinedButton(
+                            shape = ButtonShape,
                             onClick = { onAction(action) },
                             enabled = enabled,
                             contentPadding = PaddingValues(horizontal = 8.dp),
@@ -334,6 +336,7 @@ fun TaskBottomBar(
             }
             if (manualEntryLabel != null) {
                 OutlinedButton(
+                    shape = ButtonShape,
                     onClick = onManualEntry,
                     enabled = enabled,
                     modifier = Modifier
@@ -348,7 +351,7 @@ fun TaskBottomBar(
                     OutlinedButton(
                         onClick = onQtyEntry,
                         enabled = enabled,
-                        shape = CardShape,
+                        shape = ButtonShape,
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -363,6 +366,7 @@ fun TaskBottomBar(
                 }
                 if (primary != null) {
                     Button(
+                        shape = ButtonShape,
                         onClick = { onAction(primary) },
                         enabled = enabled,
                         contentPadding = PaddingValues(horizontal = 8.dp),

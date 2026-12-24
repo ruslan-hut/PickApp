@@ -33,8 +33,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
@@ -58,8 +55,6 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -855,7 +850,7 @@ private fun PinnedProgressBar(
                     Text(
                         text = stringResource(R.string.actual, totalActual),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isOverCollected) MaterialTheme.colorScheme.error
+                        color = if (isOverCollected) MaterialTheme.colorScheme.onErrorContainer
                         else onContainerColor
                     )
                 }
@@ -1063,7 +1058,7 @@ private fun DocumentHeaderCard(
                         text = stringResource(R.string.actual, totalActual),
                         style = MaterialTheme.typography.titleMedium,
                         color = when {
-                            isOverCollected -> MaterialTheme.colorScheme.error
+                            isOverCollected -> MaterialTheme.colorScheme.onErrorContainer
                             isComplete -> MaterialTheme.colorScheme.onSecondaryContainer
                             else -> MaterialTheme.colorScheme.onSurface
                         }
@@ -1103,6 +1098,7 @@ private fun GuidedStartBar(
                 .padding(16.dp)
         ) {
             Button(
+                shape = ButtonShape,
                 onClick = onStartGuided,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -1129,6 +1125,7 @@ private fun TakeIntoWorkBar(
                 .padding(16.dp)
         ) {
             Button(
+                shape = ButtonShape,
                 onClick = onTakeIntoWork,
                 enabled = !isProcessing,
                 modifier = Modifier.fillMaxWidth()
@@ -1277,6 +1274,7 @@ private fun BoxesTab(
                 if (labelPrint.enabled) {
                     // Every seat at once — the per-box buttons print one seat.
                     OutlinedButton(
+                        shape = ButtonShape,
                         onClick = { onPrintLabel(null) },
                         enabled = labelPrint.inFlight == null
                     ) {

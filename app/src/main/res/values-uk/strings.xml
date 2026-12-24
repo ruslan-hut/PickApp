@@ -141,10 +141,7 @@
     <string name="document_state_error">Помилка</string>
 
     <!-- Sync status -->
-    <string name="sync_idle">Очікування</string>
     <string name="sync_syncing">Синхронізація</string>
-    <string name="sync_success">Синхронізовано</string>
-    <string name="sync_error">Помилка</string>
 
     <!-- Navigation -->
     <string name="back_cd">Назад</string>
@@ -464,4 +461,17 @@
     <string name="shift_admin_code_hint">Якщо екран не працює, попросіть в адміністратора одноразовий код.</string>
     <string name="shift_error_unreachable">Немає зв\'язку з сервером. Спробуйте ще раз.</string>
     <string name="shift_end_collecting_fmt">Ви збираєте документ %1$s. Завершити зміну? Документ залишиться як є.</string>
+
+    <!-- Debug journal -->
+    <string name="debug_journal">Журнал налагодження</string>
+    <string name="debug_journal_description">Події пристрою, лише для адміністратора</string>
+    <string name="debug_journal_flush">Надіслати зараз</string>
+    <string name="debug_journal_prune">Видалити старі події</string>
+    <string name="debug_journal_clear">Видалити все</string>
+    <string name="debug_journal_admin_only">Лише для адміністратора</string>
+    <string name="debug_journal_empty">Подій немає. Журнал для цього пристрою вмикає підтримка.</string>
+    <string name="debug_journal_session">Поза документом</string>
+    <string name="debug_journal_task_fmt">Завдання %1$s</string>
+    <string name="debug_journal_document_fmt">Документ %1$s</string>
+    <string name="debug_journal_events_fmt">Подій: %1$d</string>
 </resources>

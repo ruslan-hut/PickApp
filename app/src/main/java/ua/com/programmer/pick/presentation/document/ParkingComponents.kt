@@ -39,6 +39,7 @@ import ua.com.programmer.pick.presentation.common.DialogDismissButton
 import ua.com.programmer.pick.presentation.common.PickDialog
 import ua.com.programmer.pick.ui.theme.CardShape
 import ua.com.programmer.pick.presentation.common.formatDayTime
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 // Parking: a collected document set aside between Collect and Pack (e.g. for
 // relabelling). Whether to offer park / resume is the server's call
@@ -57,10 +58,10 @@ internal fun TakeIntoWorkOrParkBar(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedButton(onClick = onPark, enabled = !isProcessing, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onPark, enabled = !isProcessing, modifier = Modifier.weight(1f), shape = ButtonShape) {
                 Text(stringResource(R.string.park_document))
             }
-            Button(onClick = onTakeIntoWork, enabled = !isProcessing, modifier = Modifier.weight(1f)) {
+            Button(onClick = onTakeIntoWork, enabled = !isProcessing, modifier = Modifier.weight(1f), shape = ButtonShape) {
                 if (isProcessing) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
@@ -104,6 +105,7 @@ internal fun ParkedBar(
             }
             if (canResume) {
                 Button(
+                    shape = ButtonShape,
                     onClick = onResume,
                     enabled = !isProcessing,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),

@@ -52,6 +52,7 @@ import ua.com.programmer.pick.presentation.common.PickElevatedCard
 import ua.com.programmer.pick.presentation.common.SectionHeader
 import ua.com.programmer.pick.presentation.common.StatusIndicator
 import ua.com.programmer.pick.presentation.common.NoticesHost
+import ua.com.programmer.pick.ui.theme.ButtonShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -254,10 +255,10 @@ private fun OpenTaskRow(
             // padding broke "Продолжить" in two.
             val keyPadding = PaddingValues(horizontal = 8.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onContinue, contentPadding = keyPadding, modifier = Modifier.weight(1f)) {
+                Button(onClick = onContinue, contentPadding = keyPadding, modifier = Modifier.weight(1f), shape = ButtonShape) {
                     Text(text = stringResource(R.string.task_continue), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                OutlinedButton(onClick = onCancel, contentPadding = keyPadding, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = onCancel, contentPadding = keyPadding, modifier = Modifier.weight(1f), shape = ButtonShape) {
                     Text(text = stringResource(R.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -326,11 +327,11 @@ private fun WelcomeCard(
             if (shift.enabled) {
                 Spacer(modifier = Modifier.height(12.dp))
                 if (shift.isOpen) {
-                    OutlinedButton(onClick = onShiftEnd, enabled = isOnline, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = onShiftEnd, enabled = isOnline, modifier = Modifier.fillMaxWidth(), shape = ButtonShape) {
                         Text(text = stringResource(R.string.shift_end), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
-                    Button(onClick = onShiftStart, enabled = isOnline, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onShiftStart, enabled = isOnline, modifier = Modifier.fillMaxWidth(), shape = ButtonShape) {
                         Text(text = stringResource(R.string.shift_start), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }

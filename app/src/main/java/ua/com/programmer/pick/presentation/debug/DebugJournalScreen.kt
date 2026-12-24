@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -23,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,8 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ua.com.programmer.pick.data.debug.DebugJournal
@@ -41,6 +37,14 @@ import ua.com.programmer.pick.data.local.database.entity.DebugJournalEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import ua.com.programmer.pick.R
+import ua.com.programmer.pick.presentation.common.PickAppBar
+import ua.com.programmer.pick.presentation.common.EmptyState
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.isSystemInDarkTheme
+import ua.com.programmer.pick.ui.theme.FiraMono
+import ua.com.programmer.pick.ui.theme.WarningTextDark
+import ua.com.programmer.pick.ui.theme.WarningTextLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,25 +57,21 @@ fun DebugJournalScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Debug Journal") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
+            PickAppBar(
+                title = stringResource(R.string.debug_journal),
+                onNavigateBack = onNavigateBack,
                 actions = {
                     IconButton(onClick = { menuExpanded = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "More")
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_actions_cd))
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Flush now") }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.debug_journal_flush)) }, onClick = {
                             menuExpanded = false; viewModel.flushNow()
                         })
-                        DropdownMenuItem(text = { Text("Prune old") }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.debug_journal_prune)) }, onClick = {
                             menuExpanded = false; viewModel.pruneNow()
                         })
-                        DropdownMenuItem(text = { Text("Clear all") }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.debug_journal_clear)) }, onClick = {
                             menuExpanded = false; viewModel.clearAll()
                         })
                     }
@@ -86,14 +86,8 @@ fun DebugJournalScreen(
         ) {
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                !state.isAdmin -> Text(
-                    "Admin access required",
-                    modifier = Modifier.align(Alignment.Center)
-                )
-                state.events.isEmpty() -> Text(
-                    "No debug events recorded.\nAsk support to enable journaling for this device.",
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                !state.isAdmin -> EmptyState(message = stringResource(R.string.debug_journal_admin_only))
+                state.events.isEmpty() -> EmptyState(message = stringResource(R.string.debug_journal_empty))
                 else -> EventList(state.groupByDocument)
             }
         }
@@ -105,19 +99,19 @@ private fun EventList(grouped: Map<String?, List<DebugJournalEntity>>) {
     LazyColumn(Modifier.fillMaxSize()) {
         grouped.forEach { (docId, events) ->
             item(key = "header-${docId ?: "none"}") {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     // Guided-task rows key on "task:<id>" when the task is not
                     // bound to a document, so they group like any document.
                     Text(
                         text = when {
-                            docId == null -> "(session-scoped)"
-                            docId.startsWith("task:") -> "Task: ${docId.removePrefix("task:")}"
-                            else -> "Document: $docId"
+                            docId == null -> stringResource(R.string.debug_journal_session)
+                            docId.startsWith("task:") -> stringResource(R.string.debug_journal_task_fmt, docId.removePrefix("task:"))
+                            else -> stringResource(R.string.debug_journal_document_fmt, docId)
                         },
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "${events.size} events",
+                        text = stringResource(R.string.debug_journal_events_fmt, events.size),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -136,20 +130,20 @@ private val timeFmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 @Composable
 private fun EventRow(e: DebugJournalEntity) {
     val color = when (e.severity) {
-        DebugJournal.SEVERITY_ERROR -> Color(0xFFB00020)
-        DebugJournal.SEVERITY_WARN -> Color(0xFFB26A00)
+        DebugJournal.SEVERITY_ERROR -> MaterialTheme.colorScheme.error
+        DebugJournal.SEVERITY_WARN -> if (isSystemInDarkTheme()) WarningTextDark else WarningTextLight
         else -> MaterialTheme.colorScheme.onSurface
     }
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = timeFmt.format(Date(e.createdAt)),
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace
+                fontFamily = FiraMono
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -167,7 +161,7 @@ private fun EventRow(e: DebugJournalEntity) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FiraMono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

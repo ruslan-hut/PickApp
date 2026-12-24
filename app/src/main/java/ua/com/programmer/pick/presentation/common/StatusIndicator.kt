@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -22,14 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ua.com.programmer.pick.R
-import ua.com.programmer.pick.ui.theme.ErrorLight
-import ua.com.programmer.pick.ui.theme.SecondaryLight
-import ua.com.programmer.pick.ui.theme.TertiaryLight
 
 enum class ConnectionStatus {
     ONLINE,
@@ -56,9 +51,9 @@ fun StatusDot(
     showLabel: Boolean = false
 ) {
     val targetColor = when (status) {
-        ConnectionStatus.ONLINE -> SecondaryLight
-        ConnectionStatus.OFFLINE -> ErrorLight
-        ConnectionStatus.SYNCING -> TertiaryLight
+        ConnectionStatus.ONLINE -> MaterialTheme.colorScheme.secondary
+        ConnectionStatus.OFFLINE -> MaterialTheme.colorScheme.error
+        ConnectionStatus.SYNCING -> MaterialTheme.colorScheme.tertiary
     }
 
     val animatedColor by animateColorAsState(
